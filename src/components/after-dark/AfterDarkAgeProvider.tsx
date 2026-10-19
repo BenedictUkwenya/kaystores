@@ -7,7 +7,7 @@ import {
   useEffect,
   useState,
 } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { AFTER_DARK_AGE_KEY } from "@/lib/after-dark/catalog";
 
 type AfterDarkAgeContextValue = {
@@ -34,7 +34,6 @@ export function AfterDarkAgeProvider({
   const [verified, setVerified] = useState(initialVerified);
   const [mounted, setMounted] = useState(false);
   const router = useRouter();
-  const searchParams = useSearchParams();
 
   useEffect(() => {
     setMounted(true);
@@ -52,7 +51,10 @@ export function AfterDarkAgeProvider({
   }, [initialVerified, router]);
 
   const confirm = useCallback(() => {
-    const next = safeAfterDarkNext(searchParams.get("next"));
+    // Read at click time so the provider never needs a Suspense boundary.
+    const next = safeAfterDarkNext(
+      new URLSearchParams(window.location.search).get("next"),
+    );
     void fetch("/api/after-dark/verify-age", { method: "POST" })
       .then((res) => {
         if (!res.ok) throw new Error("Could not verify age");
@@ -67,7 +69,7 @@ export function AfterDarkAgeProvider({
         router.refresh();
         if (next) router.replace(next);
       });
-  }, [router, searchParams]);
+  }, [router]);
 
   return (
     <AfterDarkAgeContext.Provider value={{ verified, confirm, mounted }}>
