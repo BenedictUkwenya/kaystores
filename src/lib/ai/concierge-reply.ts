@@ -1,6 +1,22 @@
 import { generateGeminiText } from "@/lib/ai/gemini";
 import type { ShopperContext, VendorPlace } from "@/lib/ai/shopper";
 import type { Product } from "@/types/product";
+import { christmasYear, isInChristmasWindow, seasonPhase } from "@/lib/season";
+
+/** One line of seasonal colour for Kay, only from 1 Dec to 6 Jan. */
+function seasonLine(): string {
+  if (!isInChristmasWindow()) return "";
+  const year = christmasYear();
+  const phase = seasonPhase();
+  if (phase === "advent") {
+    return "It is the run-up to Christmas. Be warm and festive without overdoing it. If they ask about timing, gifts need ordering early to arrive before 25 December.";
+  }
+  if (phase === "christmas") return "It is Christmas. You may wish them a merry Christmas once.";
+  if (phase === "countdown") {
+    return `Christmas has just passed and ${year + 1} is days away. New Year gifts are a good angle.`;
+  }
+  return `It is the first week of ${year + 1}. You may wish them a happy new year once.`;
+}
 
 export type ChatTurn = { role: "user" | "kay"; text: string };
 
@@ -100,6 +116,7 @@ export async function writeChatReply(input: {
 
   const prompt = `${shopperBrief(input.shopper)}
 ${input.afterDark ? "They are in After Dark. Prefer discreet gifts when you recommend any." : ""}
+${input.afterDark ? "" : seasonLine()}
 
 Catalogue (id | name | brand | price | type | vendor). FEATURED means a vendor paid to be shown. Mention at most one featured product, and only when it fits. Put that id in featuredId.
 ${input.products

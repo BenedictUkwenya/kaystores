@@ -8,7 +8,7 @@
 
 
 
-**Last updated:** 2026-10-11
+**Last updated:** 2026-12-04
 
 ---
 
@@ -250,6 +250,8 @@
 - [ ] Corporate gifting inquiry flow (beyond catalog page)
 
 - [x] **"Thank you, Messi" tribute** — taken down 11 Oct 2026 at the client's request. Shop hero is back.
+- [x] **The Kay Christmas** — seasonal takeover, 1 Dec – 6 Jan on Auto: unwrap intro, festive bar with delivery cut-off, fairy lights under the header, gold snow (shopper can switch off), Christmas home hero (flip-clock countdown, swinging baubles, unwrap-the-gift), "24 Days of Kay" advent calendar, "Under the tree" budget gift guide, footer greeting, Santa hat on Kay, seasonal Kay chat. Never on admin, vendor, checkout, auth or After Dark. Switch Auto / On / Off and set the cut-off at `/admin/storefront` (needs `048_site_settings.sql`). Code in `src/components/christmas/` + `src/lib/season.ts`.
+- [ ] **Editable home carousel** — `/admin/storefront` sets the "Picked for you" title, subtitle, hand-picked products in order, slide count, random top-up and autoplay. Run migration `048_site_settings.sql`, save once from admin, then mark complete.
 
 
 

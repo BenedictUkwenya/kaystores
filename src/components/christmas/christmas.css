@@ -1,0 +1,1327 @@
+/* ==========================================================================
+   The Kay Christmas — seasonal theme (1 Dec – 6 Jan, switch at /admin/storefront)
+   Evergreen, berry and gold on Kay cream. Everything here is decoration only.
+   ========================================================================== */
+
+:root {
+  --xmas-green: #1d4a37;
+  --xmas-green-deep: #0f2c21;
+  --xmas-berry: #8e1b2c;
+  --xmas-berry-bright: #b3263a;
+  --xmas-gold: #c9a45c;
+  --xmas-gold-light: #f3e2b8;
+  --xmas-ivory: #fbf6ea;
+}
+
+/* --- Snow + sparkle canvas ------------------------------------------------ */
+.kay-xmas-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+  pointer-events: none;
+}
+
+/* --- Fairy lights under the header ---------------------------------------- */
+.kay-xmas-lights {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 26px;
+  margin-top: -2px;
+  display: flex;
+  overflow: hidden;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='14' viewBox='0 0 48 14'%3E%3Cpath d='M0 1 Q24 15 48 1' fill='none' stroke='%233b3426' stroke-opacity='.55' stroke-width='1.1'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 48px 14px;
+}
+.kay-xmas-bulb {
+  position: relative;
+  flex: 0 0 48px;
+  height: 100%;
+  --c: #e0475b;
+  --glow: rgba(224, 71, 91, 0.55);
+}
+.kay-xmas-bulb:nth-child(4n + 2) {
+  --c: #f2c96b;
+  --glow: rgba(242, 201, 107, 0.6);
+}
+.kay-xmas-bulb:nth-child(4n + 3) {
+  --c: #3fa56f;
+  --glow: rgba(63, 165, 111, 0.55);
+}
+.kay-xmas-bulb:nth-child(4n + 4) {
+  --c: #fff1cf;
+  --glow: rgba(255, 241, 207, 0.7);
+}
+.kay-xmas-bulb::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 1px;
+  background: #4a4232;
+}
+.kay-xmas-bulb::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 7px;
+  height: 11px;
+  margin-left: -3.5px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--c);
+  box-shadow:
+    0 0 6px 1px var(--c),
+    0 0 16px 3px var(--glow);
+  animation: kay-xmas-twinkle 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.37s);
+}
+/* Every so often a wave runs down the string. */
+.kay-xmas-bulb:nth-child(3n)::after {
+  animation-duration: 3.4s;
+}
+
+/* --- Festive bar above the header ----------------------------------------- */
+.kay-xmas-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 40px;
+  overflow: hidden;
+  color: var(--xmas-gold-light);
+  background:
+    linear-gradient(90deg, transparent 0%, rgba(243, 226, 184, 0.14) 50%, transparent 100%) -100% 0 / 50% 100% no-repeat,
+    linear-gradient(90deg, var(--xmas-green-deep), var(--xmas-green) 50%, var(--xmas-green-deep));
+  animation: kay-xmas-bar-sheen 7s ease-in-out infinite;
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
+}
+.kay-xmas-bar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  text-align: center;
+}
+.kay-xmas-bar-link:hover .kay-xmas-bar-text {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.kay-xmas-bar strong {
+  font-weight: 600;
+  color: #fff;
+}
+.kay-xmas-bar-sep {
+  margin: 0 8px;
+  opacity: 0.6;
+}
+.kay-xmas-bar-flake {
+  flex: none;
+  color: var(--xmas-gold);
+  animation: kay-xmas-spin 9s linear infinite;
+}
+.kay-xmas-bar-flake--r {
+  animation-direction: reverse;
+}
+.kay-xmas-bar-close {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  font-size: 18px;
+  line-height: 1;
+  opacity: 0.7;
+}
+.kay-xmas-bar-close:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.08);
+}
+@media (max-width: 520px) {
+  .kay-xmas-bar-flake {
+    display: none;
+  }
+  .kay-xmas-bar {
+    padding: 0 36px 0 12px;
+    font-size: 12px;
+  }
+}
+
+/* --- Snow on/off switch ----------------------------------------------------- */
+.kay-xmas-snow-toggle {
+  position: fixed;
+  left: 16px;
+  bottom: 20px;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--kay-border);
+  background: var(--kay-surface-elevated);
+  color: var(--kay-gold);
+  box-shadow: var(--kay-card-shadow);
+  transition:
+    transform 0.3s ease,
+    opacity 0.2s ease;
+}
+.kay-xmas-snow-toggle:hover {
+  transform: rotate(60deg);
+}
+.kay-xmas-snow-toggle--off {
+  opacity: 0.6;
+}
+.kay-xmas-snow-toggle--off::after {
+  content: "";
+  position: absolute;
+  width: 26px;
+  height: 1.5px;
+  background: currentColor;
+  transform: rotate(-45deg);
+}
+
+/* --- Kay gets a Santa hat --------------------------------------------------- */
+html[data-season="christmas"] .kay-ai-launcher::before {
+  content: "";
+  position: absolute;
+  top: -15px;
+  left: 4px;
+  width: 34px;
+  height: 26px;
+  pointer-events: none;
+  transform: rotate(-16deg);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cpath d='M5 23 C9 11 19 3 31 6 C29 12 30 17 33 21 Z' fill='%23b3263a'/%3E%3Cpath d='M12 14 C16 9 22 6 28 7' fill='none' stroke='%23ffffff' stroke-opacity='.25' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='3' y='20' width='31' height='7' rx='3.5' fill='%23fffaf0'/%3E%3Ccircle cx='32' cy='6.5' r='4.5' fill='%23fffaf0'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.15));
+  animation: kay-xmas-hat 5s ease-in-out infinite;
+  transform-origin: 30% 100%;
+}
+
+/* --- Unwrap intro ------------------------------------------------------------ */
+.kay-xmas-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  overflow: hidden;
+  cursor: pointer;
+  background: radial-gradient(ellipse at center, #fffaf0 0%, #f6ecd5 60%, #ead9b5 100%);
+  transition: opacity 0.5s ease;
+}
+.kay-xmas-intro--leaving {
+  opacity: 0;
+}
+.kay-xmas-intro-greeting {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 24px;
+  text-align: center;
+  opacity: 0;
+  transform: scale(0.94);
+  animation: kay-xmas-greet 1s cubic-bezier(0.2, 0.9, 0.3, 1) 1.5s forwards;
+}
+.kay-xmas-intro-small {
+  font-size: 12px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #7a6544;
+}
+.kay-xmas-intro-big {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: clamp(46px, 9vw, 108px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  background: linear-gradient(100deg, var(--xmas-berry) 0%, #b89a6a 35%, #e9cf94 50%, #b89a6a 65%, var(--xmas-green) 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: kay-xmas-shine 4s ease-in-out infinite;
+}
+.kay-xmas-intro-paper {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 50.5%;
+  background-color: var(--xmas-green);
+  background-image:
+    radial-gradient(circle at 25% 25%, rgba(243, 226, 184, 0.6) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 75% 75%, rgba(243, 226, 184, 0.35) 0 1.4px, transparent 2px),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.035) 0 14px, transparent 14px 28px);
+  background-size: 48px 48px, 48px 48px, auto;
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.35);
+}
+.kay-xmas-intro-paper--left {
+  left: 0;
+  animation: kay-xmas-paper-left 1s cubic-bezier(0.7, 0, 0.3, 1) 1.15s forwards;
+}
+.kay-xmas-intro-paper--right {
+  right: 0;
+  animation: kay-xmas-paper-right 1s cubic-bezier(0.7, 0, 0.3, 1) 1.15s forwards;
+}
+.kay-xmas-intro-ribbon {
+  position: absolute;
+  z-index: 3;
+  background: linear-gradient(90deg, #9b7634, #e9cf94 40%, #f6e8c4 50%, #c9a45c 60%, #8f6c2f);
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.25);
+}
+.kay-xmas-intro-ribbon--v {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 54px;
+  margin-left: -27px;
+  animation: kay-xmas-ribbon-v 0.6s cubic-bezier(0.6, 0, 0.4, 1) 0.75s forwards;
+}
+.kay-xmas-intro-ribbon--h {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 54px;
+  margin-top: -27px;
+  background: linear-gradient(180deg, #9b7634, #e9cf94 40%, #f6e8c4 50%, #c9a45c 60%, #8f6c2f);
+  animation: kay-xmas-ribbon-h 0.6s cubic-bezier(0.6, 0, 0.4, 1) 0.75s forwards;
+}
+.kay-xmas-intro-bow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  width: 180px;
+  height: 100px;
+  margin: -78px 0 0 -90px;
+  animation: kay-xmas-bow-lift 0.9s cubic-bezier(0.5, -0.3, 0.6, 1) 0.35s forwards;
+}
+.kay-xmas-intro-bow i,
+.kay-xmas-gift-bow i {
+  position: absolute;
+  bottom: 18%;
+  width: 48%;
+  height: 72%;
+  border-radius: 50%;
+  border: 12px solid #e1c27f;
+  border-color: #f1dca8 #c9a45c #9b7634 #e1c27f;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+.kay-xmas-intro-bow i:first-child,
+.kay-xmas-gift-bow i:first-child {
+  left: 2%;
+  transform: rotate(-24deg);
+}
+.kay-xmas-intro-bow i:nth-child(2),
+.kay-xmas-gift-bow i:nth-child(2) {
+  right: 2%;
+  transform: rotate(24deg);
+}
+.kay-xmas-intro-bow b,
+.kay-xmas-gift-bow b {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  width: 22%;
+  height: 34%;
+  transform: translateX(-50%);
+  border-radius: 8px;
+  background: radial-gradient(circle at 40% 35%, #f6e8c4, #c9a45c 60%, #8f6c2f);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+}
+.kay-xmas-intro-skip {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  z-index: 5;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 250, 240, 0.75);
+  color: #5c4a2c;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* --- Home hero ----------------------------------------------------------------- */
+.kay-xmas-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--xmas-berry);
+}
+[data-theme="after-dark"] .kay-xmas-eyebrow {
+  color: var(--xmas-gold-light);
+}
+.kay-xmas-eyebrow-star {
+  display: inline-block;
+  color: var(--kay-gold);
+  animation: kay-xmas-spin 6s linear infinite;
+}
+.kay-xmas-shine {
+  background: linear-gradient(100deg, var(--xmas-berry) 0%, #b89a6a 32%, #e9cf94 46%, #b89a6a 60%, var(--xmas-green) 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: kay-xmas-shine 6s ease-in-out infinite;
+}
+.kay-xmas-countdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.kay-xmas-countdown .kay-flip-card {
+  background: linear-gradient(180deg, var(--xmas-green) 0%, var(--xmas-green-deep) 100%);
+  color: var(--xmas-gold-light);
+}
+@media (max-width: 420px) {
+  .kay-xmas-countdown .kay-flip--md .kay-flip-card {
+    min-width: 56px;
+    font-size: 28px;
+  }
+}
+.kay-xmas-cutoff {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px dashed rgba(142, 27, 44, 0.4);
+  background: rgba(142, 27, 44, 0.06);
+  color: var(--xmas-berry);
+  font-size: 13px;
+}
+[data-theme="after-dark"] .kay-xmas-cutoff {
+  color: var(--xmas-gold-light);
+  border-color: rgba(243, 226, 184, 0.35);
+  background: rgba(243, 226, 184, 0.06);
+}
+.kay-xmas-btn-outline {
+  border: 1px solid var(--xmas-berry);
+  color: var(--xmas-berry);
+}
+.kay-xmas-btn-outline:hover {
+  background: rgba(142, 27, 44, 0.06);
+}
+[data-theme="after-dark"] .kay-xmas-btn-outline {
+  border-color: var(--xmas-gold-light);
+  color: var(--xmas-gold-light);
+}
+
+/* The scene: an evergreen night with stars, baubles and a present. */
+.kay-xmas-scene {
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, #2a6149 0%, #173d2d 48%, #0c2219 100%);
+}
+.kay-xmas-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(243, 226, 184, 0.5) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 70% 60%, rgba(243, 226, 184, 0.35) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 45% 80%, rgba(255, 255, 255, 0.3) 0 0.8px, transparent 1.3px);
+  background-size: 90px 90px, 130px 130px, 70px 70px;
+}
+.kay-xmas-scene-glow {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: 560px;
+  height: 560px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(243, 226, 184, 0.32), transparent 65%);
+  animation: kay-xmas-breathe 5s ease-in-out infinite;
+  pointer-events: none;
+}
+.kay-xmas-star {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--xmas-gold-light);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  animation: kay-xmas-star 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.kay-xmas-star:nth-child(3n) {
+  width: 12px;
+  height: 12px;
+}
+.kay-xmas-star:nth-child(4n) {
+  width: 5px;
+  height: 5px;
+}
+.kay-xmas-scene-ground {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: -2px;
+  z-index: 2;
+  height: 120px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 38% 100% at 18% 100%, var(--xmas-ivory) 64%, transparent 65%),
+    radial-gradient(ellipse 45% 85% at 62% 100%, #f4ecda 64%, transparent 65%),
+    radial-gradient(ellipse 30% 70% at 92% 100%, var(--xmas-ivory) 64%, transparent 65%);
+}
+
+/* Hanging baubles */
+.kay-xmas-bauble {
+  position: absolute;
+  top: 0;
+  z-index: 3;
+  width: var(--size);
+  height: calc(var(--len) + var(--size) + 12px);
+  margin-left: calc(var(--size) / -2);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.kay-xmas-bauble:focus-visible {
+  outline: none;
+}
+.kay-xmas-bauble:focus-visible .kay-xmas-bauble-ball {
+  box-shadow:
+    0 0 0 3px var(--xmas-gold-light),
+    0 10px 22px rgba(0, 0, 0, 0.35);
+}
+.kay-xmas-bauble-swing {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+  animation: kay-xmas-sway var(--dur) ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+.kay-xmas-bauble-swing--jingle {
+  animation:
+    kay-xmas-jingle 1.4s cubic-bezier(0.3, 0.6, 0.3, 1),
+    kay-xmas-sway var(--dur) ease-in-out 1.4s infinite;
+}
+.kay-xmas-bauble-string {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1px;
+  height: var(--len);
+  background: linear-gradient(rgba(243, 226, 184, 0.15), rgba(243, 226, 184, 0.75));
+}
+.kay-xmas-bauble-cap {
+  position: absolute;
+  left: 50%;
+  top: var(--len);
+  width: calc(var(--size) * 0.3);
+  height: 7px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: linear-gradient(90deg, #8f6c2f, #f3e2b8 50%, #8f6c2f);
+}
+.kay-xmas-bauble-ball {
+  position: absolute;
+  left: 0;
+  top: calc(var(--len) + 5px);
+  width: var(--size);
+  height: var(--size);
+  overflow: hidden;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9) 0 5%, transparent 22%),
+    radial-gradient(circle at 50% 50%, var(--b1), var(--b2) 72%);
+  box-shadow:
+    0 10px 22px rgba(0, 0, 0, 0.35),
+    inset -4px -6px 12px rgba(0, 0, 0, 0.25);
+}
+.kay-xmas-bauble-ball::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 46%;
+  height: 3px;
+  background: rgba(243, 226, 184, 0.55);
+  box-shadow: 0 6px 0 -1px rgba(243, 226, 184, 0.25);
+}
+.kay-xmas-bauble--berry {
+  --b1: #d6404f;
+  --b2: #6e1020;
+}
+.kay-xmas-bauble--gold {
+  --b1: #f6e0a6;
+  --b2: #9b7634;
+}
+.kay-xmas-bauble--ivory {
+  --b1: #ffffff;
+  --b2: #cdbf9f;
+}
+@media (max-width: 640px) {
+  .kay-xmas-bauble:nth-of-type(3) {
+    display: none;
+  }
+}
+
+/* The present */
+.kay-xmas-giftwrap {
+  position: absolute;
+  left: 50%;
+  bottom: 110px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+}
+@media (min-width: 1024px) {
+  .kay-xmas-giftwrap {
+    bottom: 16%;
+  }
+}
+.kay-xmas-gift {
+  position: relative;
+  width: 200px;
+  height: 190px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  animation: kay-xmas-bob 4s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (min-width: 640px) {
+  .kay-xmas-gift {
+    transform: scale(1.15);
+    transform-origin: 50% 100%;
+  }
+}
+.kay-xmas-gift:hover:not(.kay-xmas-gift--open) .kay-xmas-gift-lid,
+.kay-xmas-gift:focus-visible:not(.kay-xmas-gift--open) .kay-xmas-gift-lid {
+  animation: kay-xmas-lid-rattle 0.7s ease-in-out infinite;
+}
+.kay-xmas-gift:focus-visible {
+  outline: none;
+}
+.kay-xmas-gift:focus-visible .kay-xmas-gift-body {
+  box-shadow:
+    0 0 0 3px var(--xmas-gold-light),
+    0 14px 30px rgba(0, 0, 0, 0.35);
+}
+.kay-xmas-gift-body,
+.kay-xmas-gift-lid {
+  position: absolute;
+  border-radius: 6px;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 15px), #b08a45 calc(50% - 15px), #f3e2b8 50%, #b08a45 calc(50% + 15px), transparent calc(50% + 15px)),
+    linear-gradient(160deg, #b3263a, #6e1020);
+}
+.kay-xmas-gift-body {
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  z-index: 3;
+  height: 128px;
+  box-shadow:
+    inset 0 -14px 22px rgba(0, 0, 0, 0.28),
+    inset 0 2px 0 rgba(255, 255, 255, 0.08),
+    0 14px 30px rgba(0, 0, 0, 0.35);
+}
+.kay-xmas-gift-lid {
+  left: 0;
+  right: 0;
+  bottom: 120px;
+  z-index: 4;
+  height: 42px;
+  transform-origin: 15% 100%;
+  box-shadow:
+    0 6px 10px rgba(0, 0, 0, 0.25),
+    inset 0 2px 0 rgba(255, 255, 255, 0.12);
+  transition: transform 0.75s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+.kay-xmas-gift-bow {
+  position: absolute;
+  left: 50%;
+  bottom: 88%;
+  width: 116px;
+  height: 64px;
+  transform: translateX(-50%);
+}
+.kay-xmas-gift-bow i {
+  border-width: 10px;
+}
+.kay-xmas-gift--open .kay-xmas-gift-lid {
+  transform: translate(-48px, -150px) rotate(-28deg);
+}
+.kay-xmas-gift-card {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 190px;
+  padding: 14px 14px 16px;
+  border: 1px solid #e8dfd0;
+  border-radius: 10px;
+  background: #fffaf0;
+  color: #2b2418;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 0) scale(0.8);
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.28);
+  transition:
+    transform 0.75s cubic-bezier(0.2, 1.3, 0.4, 1) 0.12s,
+    opacity 0.3s ease 0.12s;
+  pointer-events: none;
+}
+.kay-xmas-gift-card-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #c9a45c, #8f6c2f);
+  color: #fffaf0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.kay-xmas-gift--open .kay-xmas-gift-card {
+  opacity: 1;
+  transform: translate(-50%, -128px) scale(1);
+}
+.kay-xmas-gift-rays {
+  position: absolute;
+  left: 50%;
+  bottom: 70px;
+  z-index: 0;
+  width: 460px;
+  height: 460px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(243, 226, 184, 0.22) 0 7deg, transparent 7deg 20deg);
+  -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%);
+  mask: radial-gradient(circle, #000 20%, transparent 68%);
+  opacity: 0;
+  transform: translate(-50%, 50%) scale(0.6);
+  transition:
+    opacity 0.6s ease,
+    transform 0.9s cubic-bezier(0.2, 1, 0.3, 1);
+  pointer-events: none;
+}
+.kay-xmas-gift--open .kay-xmas-gift-rays {
+  opacity: 1;
+  transform: translate(-50%, 50%) scale(1);
+  animation: kay-xmas-rays 24s linear infinite;
+}
+.kay-xmas-gift-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  width: 210px;
+  height: 18px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.28), transparent 70%);
+}
+.kay-xmas-gift-hint {
+  margin-top: 24px;
+  color: var(--xmas-gold-light);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  animation: kay-xmas-breathe 2.6s ease-in-out infinite;
+}
+
+/* --- Advent calendar ------------------------------------------------------------ */
+.kay-advent {
+  background:
+    radial-gradient(circle at 10% 0%, rgba(142, 27, 44, 0.06), transparent 40%),
+    radial-gradient(circle at 90% 100%, rgba(29, 74, 55, 0.08), transparent 45%),
+    var(--kay-surface);
+}
+.kay-advent-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .kay-advent-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+@media (min-width: 1024px) {
+  .kay-advent-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+.kay-advent-cell {
+  aspect-ratio: 4 / 5;
+}
+.kay-advent-door-frame {
+  position: relative;
+  height: 100%;
+  border-radius: 12px;
+  perspective: 900px;
+  background: #fffaf0;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+[data-theme="after-dark"] .kay-advent-door-frame {
+  background: #1a1a1a;
+}
+.kay-advent-inside {
+  position: absolute;
+  inset: 0;
+  padding: 7px;
+}
+.kay-advent-prize {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  color: var(--kay-fg);
+}
+.kay-advent-prize-img {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--kay-surface);
+}
+.kay-advent-prize-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+.kay-advent-prize:hover .kay-advent-prize-img img {
+  transform: scale(1.06);
+}
+.kay-advent-prize-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 11.5px;
+  line-height: 1.3;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.kay-advent-prize-price {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--kay-gold);
+}
+.kay-advent-prize--empty {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.kay-advent-door {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  color: var(--xmas-ivory);
+  transform-origin: 0 50%;
+  transition:
+    transform 0.95s cubic-bezier(0.3, 1.15, 0.4, 1),
+    box-shadow 0.3s ease,
+    opacity 0.4s ease 0.5s;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 6px 16px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+}
+.kay-advent-door > * {
+  transition: opacity 0.3s ease;
+}
+.kay-advent-door:not(.is-locked):hover {
+  transform: rotateY(-16deg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    8px 8px 20px rgba(0, 0, 0, 0.2);
+}
+.kay-advent-door-frame.is-open .kay-advent-door {
+  transform: rotateY(-112deg);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 0.95s cubic-bezier(0.3, 1.15, 0.4, 1),
+    opacity 0.35s ease 0.45s,
+    visibility 0s linear 0.8s;
+}
+.kay-advent-door-frame.is-open .kay-advent-door > * {
+  opacity: 0;
+}
+.kay-advent-door--evergreen {
+  background-color: var(--xmas-green);
+  background-image:
+    radial-gradient(circle at 25% 25%, rgba(243, 226, 184, 0.35) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 75% 75%, rgba(243, 226, 184, 0.2) 0 1px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+.kay-advent-door--berry {
+  background-color: var(--xmas-berry);
+  background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 8px, transparent 8px 16px);
+}
+.kay-advent-door--gold {
+  color: #3a2c12;
+  background: linear-gradient(145deg, #f3e2b8, #c9a45c 60%, #a98742);
+}
+.kay-advent-door--midnight {
+  background-color: #1b2340;
+  background-image:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.5) 0 0.8px, transparent 1.2px),
+    radial-gradient(circle at 70% 65%, rgba(243, 226, 184, 0.45) 0 1px, transparent 1.4px);
+  background-size: 26px 26px, 34px 34px;
+}
+.kay-advent-cell--big .kay-advent-door {
+  color: #3a2c12;
+  background: conic-gradient(from 210deg, #f3e2b8, #c9a45c, #f6e8c4, #a98742, #f3e2b8);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+.kay-advent-door-num {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1;
+}
+.kay-advent-icon {
+  opacity: 0.8;
+}
+.kay-advent-door-teaser {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 10.5px;
+  line-height: 1.3;
+  text-align: center;
+  opacity: 0.82;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.kay-advent-door-knob {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--xmas-gold-light);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.kay-advent-door.is-locked {
+  cursor: default;
+}
+.kay-advent-door.is-locked .kay-advent-door-num {
+  opacity: 0.7;
+}
+.kay-advent-door.is-today {
+  animation: kay-advent-glow 2.2s ease-in-out infinite;
+}
+.kay-advent-door.is-nudged {
+  animation: kay-advent-shake 0.5s ease-in-out;
+}
+.kay-advent-door-tag {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--xmas-ivory);
+  color: var(--xmas-berry);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.kay-advent-door-tip {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  font-size: 11px;
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .kay-advent-door-teaser {
+    display: none;
+  }
+}
+
+/* --- Under the tree -------------------------------------------------------------- */
+.kay-tree {
+  position: relative;
+  background: var(--kay-bg);
+}
+.kay-tree::before {
+  /* a little garland across the top */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 18px;
+  background:
+    radial-gradient(circle at 12px 4px, var(--xmas-berry-bright) 0 3.5px, transparent 4px) 0 0 / 72px 18px repeat-x,
+    radial-gradient(circle at 48px 6px, var(--xmas-gold) 0 3px, transparent 3.5px) 0 0 / 72px 18px repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='18' viewBox='0 0 36 18'%3E%3Cpath d='M0 2 Q18 14 36 2' fill='none' stroke='%231d4a37' stroke-width='3' stroke-linecap='round' stroke-dasharray='2 3'/%3E%3C/svg%3E") 0 0 / 36px 18px repeat-x;
+  opacity: 0.85;
+}
+.kay-tree-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 22px;
+  border: 1px solid var(--kay-border);
+  border-radius: 999px;
+  color: var(--kay-muted);
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+.kay-tree-tab:hover {
+  transform: translateY(-1px);
+  color: var(--kay-fg);
+}
+.kay-tree-tab.is-active {
+  border-color: var(--xmas-green);
+  background: var(--xmas-green);
+  color: var(--xmas-ivory);
+}
+.kay-tree-tab-label {
+  font-size: 14px;
+  font-weight: 500;
+}
+.kay-tree-tab-hint {
+  font-size: 11px;
+  opacity: 0.75;
+}
+.kay-tree-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (min-width: 768px) {
+  .kay-tree-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .kay-tree-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+.kay-tree-item {
+  animation: kay-tree-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* --- Footer --------------------------------------------------------------------- */
+.kay-xmas-footer {
+  position: relative;
+  padding: 30px 16px 20px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(29, 74, 55, 0.07), transparent);
+}
+.kay-xmas-footer-drift {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 16px;
+  background: radial-gradient(circle at 50% 0, #ffffff 0 10px, transparent 10.5px) 0 0 / 26px 16px repeat-x;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.06));
+}
+[data-theme="after-dark"] .kay-xmas-footer-drift {
+  background-image: radial-gradient(circle at 50% 0, #e9e4d8 0 10px, transparent 10.5px);
+}
+.kay-xmas-footer-line {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 15px;
+  font-style: italic;
+  color: var(--xmas-green);
+}
+.kay-xmas-footer-line span {
+  color: var(--kay-gold);
+  font-style: normal;
+}
+[data-theme="after-dark"] .kay-xmas-footer-line {
+  color: var(--xmas-gold-light);
+}
+
+/* --- Keyframes ------------------------------------------------------------------ */
+@keyframes kay-xmas-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.88);
+    box-shadow: 0 0 2px 0 var(--c);
+  }
+}
+@keyframes kay-xmas-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes kay-xmas-shine {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+@keyframes kay-xmas-bar-sheen {
+  0% {
+    background-position: -100% 0, 0 0;
+  }
+  60%,
+  100% {
+    background-position: 200% 0, 0 0;
+  }
+}
+@keyframes kay-xmas-hat {
+  0%,
+  100% {
+    transform: rotate(-16deg);
+  }
+  50% {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes kay-xmas-greet {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes kay-xmas-paper-left {
+  to {
+    transform: translateX(-104%) skewY(-3deg);
+  }
+}
+@keyframes kay-xmas-paper-right {
+  to {
+    transform: translateX(104%) skewY(3deg);
+  }
+}
+@keyframes kay-xmas-ribbon-v {
+  to {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+}
+@keyframes kay-xmas-ribbon-h {
+  to {
+    transform: translateX(110%);
+    opacity: 0;
+  }
+}
+@keyframes kay-xmas-bow-lift {
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.12) rotate(-4deg);
+  }
+  100% {
+    transform: translateY(-70vh) rotate(28deg) scale(0.6);
+    opacity: 0;
+  }
+}
+@keyframes kay-xmas-breathe {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes kay-xmas-star {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.7) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15) rotate(45deg);
+  }
+}
+@keyframes kay-xmas-sway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes kay-xmas-jingle {
+  0% {
+    transform: rotate(0deg);
+  }
+  15% {
+    transform: rotate(22deg);
+  }
+  35% {
+    transform: rotate(-16deg);
+  }
+  55% {
+    transform: rotate(10deg);
+  }
+  75% {
+    transform: rotate(-6deg);
+  }
+  100% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes kay-xmas-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
+@keyframes kay-xmas-lid-rattle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-3deg) translateY(-3px);
+  }
+  75% {
+    transform: rotate(3deg) translateY(-2px);
+  }
+}
+@keyframes kay-xmas-rays {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes kay-advent-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px rgba(243, 226, 184, 0.9),
+      0 0 12px 2px rgba(201, 164, 92, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px rgba(243, 226, 184, 1),
+      0 0 28px 8px rgba(201, 164, 92, 0.6);
+  }
+}
+@keyframes kay-advent-shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: -5px 0;
+  }
+  40% {
+    translate: 5px 0;
+  }
+  60% {
+    translate: -3px 0;
+  }
+  80% {
+    translate: 3px 0;
+  }
+}
+@keyframes kay-tree-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kay-xmas-bulb::after,
+  .kay-xmas-bar,
+  .kay-xmas-bar-flake,
+  .kay-xmas-eyebrow-star,
+  .kay-xmas-shine,
+  .kay-xmas-intro-big,
+  .kay-xmas-scene-glow,
+  .kay-xmas-star,
+  .kay-xmas-bauble-swing,
+  .kay-xmas-gift,
+  .kay-xmas-gift-lid,
+  .kay-xmas-gift-rays,
+  .kay-xmas-gift-hint,
+  .kay-advent-door,
+  .kay-tree-item,
+  html[data-season="christmas"] .kay-ai-launcher::before {
+    animation: none !important;
+  }
+  .kay-xmas-gift-lid,
+  .kay-xmas-gift-card,
+  .kay-advent-door {
+    transition-duration: 0.01ms !important;
+  }
+}
