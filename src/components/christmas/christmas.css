@@ -384,20 +384,72 @@ html[data-season="christmas"] .kay-ai-launcher::before {
   color: transparent;
   animation: kay-xmas-shine 6s ease-in-out infinite;
 }
-.kay-xmas-countdown {
+/* "Who's on your list?" — gift tags that swing from their hole */
+.kay-xmas-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.kay-xmas-countdown .kay-flip-card {
-  background: linear-gradient(180deg, var(--xmas-green) 0%, var(--xmas-green-deep) 100%);
-  color: var(--xmas-gold-light);
+.kay-xmas-tags li {
+  animation: kay-xmas-tag-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  animation-delay: calc(var(--i) * 80ms + 200ms);
 }
-@media (max-width: 420px) {
-  .kay-xmas-countdown .kay-flip--md .kay-flip-card {
-    min-width: 56px;
-    font-size: 28px;
-  }
+.kay-xmas-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 10px 16px 10px 28px;
+  border-radius: 0 7px 7px 0;
+  clip-path: polygon(13px 0, 100% 0, 100% 100%, 13px 100%, 0 50%);
+  color: var(--xmas-ivory);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform-origin: 9px 50%;
+  transition: filter 0.2s ease;
+}
+.kay-xmas-tag:hover,
+.kay-xmas-tag:focus-visible {
+  filter: brightness(1.08);
+  animation: kay-xmas-tag-swing 1s ease-in-out;
+}
+.kay-xmas-tag:focus-visible {
+  outline: 2px solid var(--kay-gold);
+  outline-offset: 3px;
+}
+.kay-xmas-tag-hole {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--kay-bg);
+  box-shadow: 0 0 0 1.5px rgba(243, 226, 184, 0.75);
+}
+.kay-xmas-tag-sub {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.8;
+}
+.kay-xmas-tag--berry {
+  background: linear-gradient(135deg, #b3263a, #7d1626);
+}
+.kay-xmas-tag--green {
+  background: linear-gradient(135deg, #2a6149, var(--xmas-green-deep));
+}
+.kay-xmas-tag--gold {
+  color: #3a2c12;
+  background: linear-gradient(135deg, #f3e2b8, #c9a45c);
+}
+.kay-xmas-tag--gold .kay-xmas-tag-hole {
+  box-shadow: 0 0 0 1.5px rgba(58, 44, 18, 0.35);
 }
 .kay-xmas-cutoff {
   display: inline-flex;
@@ -1289,6 +1341,31 @@ html[data-season="christmas"] .kay-ai-launcher::before {
     translate: 3px 0;
   }
 }
+@keyframes kay-xmas-tag-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) rotate(-6deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes kay-xmas-tag-swing {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-7deg);
+  }
+  45% {
+    transform: rotate(5deg);
+  }
+  70% {
+    transform: rotate(-2.5deg);
+  }
+}
 @keyframes kay-tree-in {
   from {
     opacity: 0;
@@ -1316,6 +1393,8 @@ html[data-season="christmas"] .kay-ai-launcher::before {
   .kay-xmas-gift-hint,
   .kay-advent-door,
   .kay-tree-item,
+  .kay-xmas-tags li,
+  .kay-xmas-tag,
   html[data-season="christmas"] .kay-ai-launcher::before {
     animation: none !important;
   }

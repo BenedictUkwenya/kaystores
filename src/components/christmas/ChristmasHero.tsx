@@ -2,13 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { FlipDigit } from "@/components/launch/FlipDigit";
 import { IconArrowRight } from "@/components/ui/Icons";
 import { burstFromElement } from "@/components/christmas/SeasonProvider";
 import {
   CHRISTMAS_NOTES,
-  countdownParts,
-  countdownTarget,
   cutoffStillOpen,
   formatCutoff,
   type SeasonPhase,
@@ -24,7 +21,7 @@ const COPY: Record<SeasonPhase, { top: string; shine: string; sub: string }> = {
   advent: {
     top: "Make their Christmas",
     shine: "unforgettable.",
-    sub: "Luxury gifts, wrapped by hand and delivered to their door. Open today's advent door, shake a bauble, or unwrap the box. Something good is inside.",
+    sub: "Luxury gifts, wrapped by hand and delivered to their door. Pick a name off your list, open today's advent door, or unwrap the box. Something good is inside.",
   },
   christmas: {
     top: "Merry Christmas,",
@@ -62,28 +59,33 @@ const STARS = [
   { l: "90%", t: "62%", d: "1.4s" },
 ];
 
-function Countdown({ phase }: { phase: SeasonPhase }) {
-  const [now, setNow] = useState<number | null>(null);
-  useEffect(() => {
-    setNow(Date.now());
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-  if (phase !== "advent" && phase !== "countdown") return null;
-  const target = countdownTarget(now ?? undefined);
-  const parts = target && now ? countdownParts(target.at, now) : null;
-  const mounted = parts != null;
+/** Gift tags for the people on their list. Each one swings on its string and links to those gifts. */
+const LIST_TAGS = [
+  { label: "For her", href: "/gifts/recipient/for-her", tone: "berry" },
+  { label: "For him", href: "/gifts/recipient/for-him", tone: "green" },
+  { label: "Mum & Dad", href: "/gifts/recipient/for-parents", tone: "gold" },
+  { label: "The little ones", href: "/gifts/recipient/for-kids", tone: "berry" },
+  { label: "Secret Santa", sub: "under ₦50k", href: "/gifts?maxPrice=50000", tone: "green" },
+  { label: "The office", href: "/gifts/corporate-gifting", tone: "gold" },
+] as const;
+
+function GiftTags() {
   return (
-    <div className="mt-8" aria-label={target ? `Time ${target.label}` : undefined}>
-      <div className="kay-xmas-countdown">
-        <FlipDigit value={parts?.days ?? 0} label="Days" size="md" mounted={mounted} />
-        <FlipDigit value={parts?.hours ?? 0} label="Hours" size="md" mounted={mounted} />
-        <FlipDigit value={parts?.minutes ?? 0} label="Mins" size="md" mounted={mounted} />
-        <FlipDigit value={parts?.seconds ?? 0} label="Secs" size="md" mounted={mounted} />
-      </div>
-      <p className="mt-2 text-[11px] uppercase tracking-[0.2em] text-kay-subtle">
-        {phase === "advent" ? "until Christmas Day" : "until the New Year"}
+    <div className="mt-9">
+      <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-kay-subtle">
+        Who&rsquo;s on your list?
       </p>
+      <ul className="kay-xmas-tags mt-3">
+        {LIST_TAGS.map((tag, i) => (
+          <li key={tag.label} style={{ "--i": i } as React.CSSProperties}>
+            <Link href={tag.href} className={`kay-xmas-tag kay-xmas-tag--${tag.tone}`}>
+              <span className="kay-xmas-tag-hole" aria-hidden />
+              <span className="kay-xmas-tag-label">{tag.label}</span>
+              {"sub" in tag ? <span className="kay-xmas-tag-sub">{tag.sub}</span> : null}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -190,7 +192,7 @@ export function ChristmasHero({ phase, year, cutoff }: Props) {
               {copy.sub}
             </p>
 
-            <Countdown phase={phase} />
+            <GiftTags />
 
             {cutoffOpen && (
               <p className="kay-xmas-cutoff mt-6">
