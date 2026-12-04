@@ -13,10 +13,7 @@ import { fetchVendorConciergeAssignments } from "@/lib/concierge/dispatch";
 import { signConciergeAttachments } from "@/lib/storage/concierge-attachments";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { VendorConciergeItem } from "@/types/concierge";
-import {
-  DashboardLayout,
-  VENDOR_NAV,
-} from "@/components/dashboard/DashboardLayout";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { JobKindBadge, JobStageBadge, JobUrgencyBadge } from "@/components/jobs/JobBadges";
 import { JobActionButton } from "@/components/jobs/JobAction";
 import { VendorFulfillmentActions } from "@/components/vendor/VendorFulfillmentActions";
@@ -34,8 +31,6 @@ type Hub = { name: string; address?: string | null; phone?: string | null };
 function Shell({ job, children }: { job: VendorJob; children: ReactNode }) {
   return (
     <DashboardLayout
-      role="vendor"
-      nav={VENDOR_NAV}
       eyebrow={`${JOB_KIND_LABELS[job.kind]} · ${job.reference}`}
       title={job.title}
       description={job.subtitle}

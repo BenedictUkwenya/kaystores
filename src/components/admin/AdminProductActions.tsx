@@ -1,7 +1,7 @@
 "use client";
+import { useRefresh } from "@/hooks/useRefresh";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 type Props = {
@@ -10,8 +10,9 @@ type Props = {
 };
 
 export function AdminProductActions({ productId, productName }: Props) {
-  const router = useRouter();
-  const [deleting, setDeleting] = useState(false);
+  const { refresh, refreshing } = useRefresh();
+  const [deletingRequest, setDeleting] = useState(false);
+  const deleting = deletingRequest || refreshing;
   const [error, setError] = useState<string | null>(null);
 
   async function handleDelete() {
@@ -30,7 +31,7 @@ export function AdminProductActions({ productId, productName }: Props) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Could not delete product.");
-      router.refresh();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not delete product.");
     } finally {

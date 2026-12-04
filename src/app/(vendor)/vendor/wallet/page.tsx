@@ -1,10 +1,7 @@
 import Link from "next/link";
 import { requireVendor } from "@/lib/auth/roles";
 import { getVendorWalletSummary } from "@/lib/vendors/repository";
-import {
-  DashboardLayout,
-  VENDOR_NAV,
-} from "@/components/dashboard/DashboardLayout";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { DashboardStatRow } from "@/components/dashboard/DashboardStatRow";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
 import { DashboardEmptyState } from "@/components/dashboard/DashboardEmptyState";
@@ -18,11 +15,8 @@ export default async function VendorWalletPage() {
 
   return (
     <DashboardLayout
-      role="vendor"
-      nav={VENDOR_NAV}
-      eyebrow="Earnings"
       title="Wallet"
-      description="Pending clears once the customer receives the order. Available balances can be withdrawn once bank details are set."
+      description="Pending money clears when the client receives the order."
       actions={
         <Link
           href="/vendor/wallet/withdraw"

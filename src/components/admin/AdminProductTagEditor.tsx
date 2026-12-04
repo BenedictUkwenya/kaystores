@@ -1,7 +1,7 @@
 "use client";
+import { useRefresh } from "@/hooks/useRefresh";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { PLATFORM_TAGS } from "@/lib/shop/taxonomy";
 import type { Product } from "@/types/product";
 import { Button } from "@/components/ui/Button";
@@ -11,10 +11,11 @@ type Props = {
 };
 
 export function AdminProductTagEditor({ product }: Props) {
-  const router = useRouter();
+  const { refresh, refreshing } = useRefresh();
   const [tags, setTags] = useState<string[]>(product.tags ?? []);
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loadingRequest, setLoading] = useState(false);
+  const loading = loadingRequest || refreshing;
   const [error, setError] = useState<string | null>(null);
 
   function toggle(slug: string) {
@@ -35,7 +36,7 @@ export function AdminProductTagEditor({ product }: Props) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Save failed");
       setOpen(false);
-      router.refresh();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed");
     } finally {

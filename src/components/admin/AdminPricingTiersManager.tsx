@@ -1,7 +1,7 @@
 "use client";
+import { useRefresh } from "@/hooks/useRefresh";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import type { MarkupTier } from "@/types/pricing";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -68,11 +68,12 @@ function tierToForm(tier: MarkupTier): FormState {
 }
 
 export function AdminPricingTiersManager({ initialTiers }: Props) {
-  const router = useRouter();
+  const { refresh, refreshing } = useRefresh();
   const [tiers, setTiers] = useState(initialTiers);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [editing, setEditing] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loadingRequest, setLoading] = useState(false);
+  const loading = loadingRequest || refreshing;
   const [error, setError] = useState("");
   const [previewVendor, setPreviewVendor] = useState("50000");
 
@@ -127,7 +128,7 @@ export function AdminPricingTiersManager({ initialTiers }: Props) {
 
       setEditing(false);
       setForm(emptyForm());
-      router.refresh();
+      refresh();
       const listRes = await fetch("/api/admin/pricing/tiers");
       const listData = await listRes.json();
       if (listRes.ok) setTiers(listData.tiers ?? []);
@@ -149,7 +150,7 @@ export function AdminPricingTiersManager({ initialTiers }: Props) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Delete failed");
       setTiers((prev) => prev.filter((t) => t.id !== id));
-      router.refresh();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Delete failed");
     } finally {

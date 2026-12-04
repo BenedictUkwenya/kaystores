@@ -1,7 +1,7 @@
 "use client";
+import { useRefresh } from "@/hooks/useRefresh";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { formatNaira } from "@/lib/data/home";
 
 type Props = {
@@ -20,10 +20,11 @@ export function VendorTableQuoteForm({
   quotedAt,
   editable,
 }: Props) {
-  const router = useRouter();
+  const { refresh, refreshing } = useRefresh();
   const [amount, setAmount] = useState(currentAmount ? String(currentAmount) : "");
   const [note, setNote] = useState(currentNote ?? "");
-  const [busy, setBusy] = useState(false);
+  const [busyRequest, setBusy] = useState(false);
+  const busy = busyRequest || refreshing;
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
 
@@ -41,7 +42,7 @@ export function VendorTableQuoteForm({
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Could not send your price.");
       setSaved(true);
-      router.refresh();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {

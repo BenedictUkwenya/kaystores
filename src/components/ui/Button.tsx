@@ -1,6 +1,10 @@
+import { Spinner } from "@/components/ui/Spinner";
+
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "ghost" | "outline";
   size?: "sm" | "md" | "lg";
+  /** Shows a spinner and disables the button. */
+  loading?: boolean;
 };
 
 const variants = {
@@ -25,14 +29,19 @@ export function Button({
   size = "md",
   className = "",
   children,
+  loading = false,
+  disabled,
   ...props
 }: ButtonProps) {
   return (
     <button
       type="button"
-      className={`inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kay-gold focus-visible:ring-offset-2 ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kay-gold focus-visible:ring-offset-2 aria-busy:cursor-wait aria-busy:!opacity-90 ${variants[variant]} ${sizes[size]} ${className}`}
       {...props}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
     >
+      {loading && <Spinner className="h-3.5 w-3.5 shrink-0" />}
       {children}
     </button>
   );

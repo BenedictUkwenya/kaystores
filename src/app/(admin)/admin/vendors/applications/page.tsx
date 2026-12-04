@@ -1,14 +1,11 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/roles";
 import { fetchAllVendors } from "@/lib/admin/repository";
-import {
-  ADMIN_NAV,
-  DashboardLayout,
-} from "@/components/dashboard/DashboardLayout";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { AdminVendorActions } from "@/components/admin/AdminVendorActions";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
 import { DashboardEmptyState } from "@/components/dashboard/DashboardEmptyState";
-import { IconCheckCircle, IconClock, IconStore } from "@/components/ui/Icons";
+import { IconCheckCircle } from "@/components/ui/Icons";
 import type { Vendor } from "@/types/dashboard";
 
 export default async function AdminVendorApplicationsPage() {
@@ -19,12 +16,9 @@ export default async function AdminVendorApplicationsPage() {
 
   return (
     <DashboardLayout
-      role="admin"
-      nav={ADMIN_NAV}
-      eyebrow="Partner queue"
+      back={{ href: "/admin/vendors", label: "Vendors" }}
       title="Vendor applications"
-      description="Self-applied partners with NIN. Invited vendors skip this queue and are auto-approved."
-      badge="Admin"
+      description="Vendors who applied themselves."
       actions={
         <Link
           href="/admin/vendors/invites"
@@ -34,60 +28,27 @@ export default async function AdminVendorApplicationsPage() {
         </Link>
       }
     >
-      <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        {[
-          {
-            icon: <IconClock className="h-4 w-4" />,
-            title: "Review NIN",
-            text: "Confirm the 11-digit NIN and contact details match.",
-          },
-          {
-            icon: <IconStore className="h-4 w-4" />,
-            title: "Catalogue fit",
-            text: "Check that their assortment suits Kay’s luxury brief.",
-          },
-          {
-            icon: <IconCheckCircle className="h-4 w-4" />,
-            title: "Approve or reject",
-            text: "Grant After Dark only for trusted adult-catalogue partners.",
-          },
-        ].map((step) => (
-          <div
-            key={step.title}
-            className="rounded-2xl border border-kay-border-light bg-kay-surface-elevated p-4 shadow-[var(--kay-card-shadow)]"
-          >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-kay-surface text-kay-gold">
-              {step.icon}
-            </div>
-            <p className="mt-3 text-[13px] font-medium text-kay-fg">{step.title}</p>
-            <p className="mt-1 text-[12px] leading-relaxed text-kay-muted">
-              {step.text}
-            </p>
-          </div>
-        ))}
-      </div>
-
       {vendors.length === 0 ? (
         <DashboardEmptyState
           icon={<IconCheckCircle className="h-6 w-6" />}
           title="Queue is clear"
-          description="No self-apply applications waiting. Invite curated partners anytime."
+          description="Nothing waiting for review."
           actionHref="/admin/vendors/invites"
           actionLabel="Invite a vendor"
           secondaryHref="/admin/vendors"
           secondaryLabel="All vendors"
         />
       ) : (
-        <ul className="space-y-4">
+        <ul className="space-y-3">
           {vendors.map((v: Vendor) => (
             <li
               key={v.id}
-              className="rounded-[24px] border border-kay-border-light bg-kay-surface-elevated p-6 shadow-[var(--kay-card-shadow)]"
+              className="rounded-2xl border border-kay-border-light bg-kay-surface-elevated p-4 sm:p-5"
             >
               <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-serif text-[24px] text-kay-fg">
+                    <p className="font-serif text-[20px] text-kay-fg">
                       {v.businessName}
                     </p>
                     <StatusBadge status={v.status} />
@@ -101,7 +62,7 @@ export default async function AdminVendorApplicationsPage() {
                       <span className="font-mono tracking-wide">{v.nin}</span>
                     </p>
                   )}
-                  <p className="mt-4 text-[13px] leading-relaxed text-kay-muted">
+                  <p className="mt-3 line-clamp-4 text-[13px] leading-relaxed text-kay-muted">
                     {v.catalogDescription}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2 text-[11px] text-kay-subtle">

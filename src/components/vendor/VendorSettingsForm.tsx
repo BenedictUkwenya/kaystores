@@ -1,7 +1,7 @@
 "use client";
 
+import { useRefresh } from "@/hooks/useRefresh";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
@@ -21,7 +21,7 @@ const emptyAddress: AddressDetails = {
 };
 
 export function VendorSettingsForm({ vendor }: Props) {
-  const router = useRouter();
+  const { refresh, refreshing } = useRefresh();
   const [businessName, setBusinessName] = useState(vendor.businessName);
   const [contactName, setContactName] = useState(vendor.contactName);
   const [contactPhone, setContactPhone] = useState(vendor.contactPhone);
@@ -38,7 +38,8 @@ export function VendorSettingsForm({ vendor }: Props) {
     vendor.returnAddress ?? vendor.pickupAddress ?? emptyAddress,
   );
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loadingRequest, setLoading] = useState(false);
+  const loading = loadingRequest || refreshing;
   const [saved, setSaved] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -65,7 +66,7 @@ export function VendorSettingsForm({ vendor }: Props) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Save failed");
       setSaved(true);
-      router.refresh();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed");
     } finally {

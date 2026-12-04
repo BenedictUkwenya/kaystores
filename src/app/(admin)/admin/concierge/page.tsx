@@ -1,10 +1,8 @@
 import { requireAdmin } from "@/lib/auth/roles";
+import type { ListSearchParams } from "@/lib/dashboard/list";
 import { AdminBoardPage } from "@/components/jobs/AdminBoardPage";
 
-type Props = { searchParams: Promise<{ view?: string }> };
-
-export default async function AdminConciergePage({ searchParams }: Props) {
+export default async function AdminConciergePage({ searchParams }: { searchParams: ListSearchParams }) {
   await requireAdmin();
-  const { view } = await searchParams;
-  return <AdminBoardPage kind="concierge" view={view} />;
+  return <AdminBoardPage kind="concierge" searchParams={await searchParams} />;
 }

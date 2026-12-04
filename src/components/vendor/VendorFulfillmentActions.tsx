@@ -1,7 +1,7 @@
 "use client";
 
+import { useRefresh } from "@/hooks/useRefresh";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import type { VendorOrderItem } from "@/types/dashboard";
 import type { ShippingHub } from "@/types/shipping";
@@ -18,8 +18,9 @@ function formatHubAddress(hub: Pick<ShippingHub, "address"> | { address: VendorO
 }
 
 export function VendorFulfillmentActions({ item, hubOptions }: Props) {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
+  const { refresh, refreshing } = useRefresh();
+  const [loadingRequest, setLoading] = useState(false);
+  const loading = loadingRequest || refreshing;
   const [notes, setNotes] = useState(item.hubNotes ?? "");
 
   async function patch(body: Record<string, unknown>) {
@@ -34,7 +35,7 @@ export function VendorFulfillmentActions({ item, hubOptions }: Props) {
         const data = await res.json();
         throw new Error(data.error ?? "Update failed");
       }
-      router.refresh();
+      refresh();
     } catch (err) {
       alert(err instanceof Error ? err.message : "Update failed");
     } finally {

@@ -1,11 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/roles";
 import { fetchVendorById } from "@/lib/admin/repository";
-import {
-  ADMIN_NAV,
-  DashboardLayout,
-} from "@/components/dashboard/DashboardLayout";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { VendorProductForm } from "@/components/vendor/VendorProductForm";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { mapProductRow } from "@/types/product";
@@ -29,24 +25,9 @@ export default async function EditAdminProductPage({ params }: Props) {
 
   return (
     <DashboardLayout
-      role="admin"
-      nav={ADMIN_NAV}
-      eyebrow={product.vendor_id ? "Vendor listing" : "Kay inventory"}
-      title={`Edit ${product.name}`}
-      description={
-        product.vendor_id
-          ? `Vendor product${vendor ? ` for ${vendor.businessName}` : ""}. You can update details, images, stock, or delete this listing.`
-          : "Kay-owned inventory — vendor payouts do not apply."
-      }
-      badge="Admin"
-      actions={
-        <Link
-          href="/admin/products"
-          className="inline-flex h-10 items-center rounded-full border border-kay-border px-4 text-[12px] font-medium hover:border-kay-fg"
-        >
-          Back to products
-        </Link>
-      }
+      back={{ href: "/admin/products", label: "Products" }}
+      title={product.name}
+      description={product.vendor_id ? `Listed by ${vendor?.businessName ?? "a vendor"}` : "Kay-owned stock"}
     >
       <VendorProductForm
         variant="admin"

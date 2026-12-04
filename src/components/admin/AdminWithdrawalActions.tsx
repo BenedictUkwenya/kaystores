@@ -1,7 +1,7 @@
 "use client";
 
+import { useRefresh } from "@/hooks/useRefresh";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import type { WithdrawalRequest } from "@/types/dashboard";
@@ -9,13 +9,16 @@ import type { WithdrawalRequest } from "@/types/dashboard";
 type Props = { withdrawal: WithdrawalRequest };
 
 export function AdminWithdrawalActions({ withdrawal }: Props) {
-  const router = useRouter();
+  const { refresh, refreshing } = useRefresh();
   const [reference, setReference] = useState("");
   const [note, setNote] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loadingRequest, setLoading] = useState(false);
+  const loading = loadingRequest || refreshing;
+  const [running, setRunning] = useState<string | null>(null);
 
   async function update(status: string) {
     setLoading(true);
+    setRunning(status);
     try {
       const res = await fetch(`/api/admin/withdrawals/${withdrawal.id}`, {
         method: "PATCH",
@@ -30,7 +33,7 @@ export function AdminWithdrawalActions({ withdrawal }: Props) {
         const data = await res.json();
         throw new Error(data.error ?? "Update failed");
       }
-      router.refresh();
+      refresh();
     } catch (err) {
       alert(err instanceof Error ? err.message : "Update failed");
     } finally {
@@ -48,14 +51,14 @@ export function AdminWithdrawalActions({ withdrawal }: Props) {
       <Input label="Admin note" value={note} onChange={(e) => setNote(e.target.value)} />
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         {withdrawal.status === "pending" && (
-          <Button type="button" size="sm" disabled={loading} onClick={() => update("approved")}>
+          <Button type="button" size="sm" loading={loading && running === "approved"} disabled={loading} onClick={() => update("approved")}>
             Approve
           </Button>
         )}
-        <Button type="button" size="sm" disabled={loading} onClick={() => update("paid")}>
+        <Button type="button" size="sm" loading={loading && running === "paid"} disabled={loading} onClick={() => update("paid")}>
           Mark paid
         </Button>
-        <Button type="button" size="sm" variant="secondary" disabled={loading} onClick={() => update("rejected")}>
+        <Button type="button" size="sm" variant="secondary" loading={loading && running === "rejected"} disabled={loading} onClick={() => update("rejected")}>
           Reject
         </Button>
       </div>

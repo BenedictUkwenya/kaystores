@@ -1,13 +1,14 @@
 "use client";
+import { useRefresh } from "@/hooks/useRefresh";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 
 export function TableQuoteDeclineButton({ requestId }: { requestId: string }) {
-  const router = useRouter();
+  const { refresh, refreshing } = useRefresh();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busyRequest, setBusy] = useState(false);
+  const busy = busyRequest || refreshing;
   const [error, setError] = useState("");
 
   async function decline() {
@@ -21,7 +22,7 @@ export function TableQuoteDeclineButton({ requestId }: { requestId: string }) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Could not decline the quote.");
-      router.refresh();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
       setBusy(false);

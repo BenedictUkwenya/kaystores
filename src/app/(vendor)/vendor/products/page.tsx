@@ -2,10 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { requireVendor } from "@/lib/auth/roles";
 import { fetchVendorProducts } from "@/lib/vendors/repository";
-import {
-  DashboardLayout,
-  VENDOR_NAV,
-} from "@/components/dashboard/DashboardLayout";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
 import { DashboardEmptyState } from "@/components/dashboard/DashboardEmptyState";
 import { formatPlacementSummary, hasAnyPlacement } from "@/lib/shop/taxonomy";
@@ -22,9 +19,6 @@ export default async function VendorProductsPage() {
 
   return (
     <DashboardLayout
-      role="vendor"
-      nav={VENDOR_NAV}
-      eyebrow="Catalogue"
       title="Your products"
       description={`${products.length} listings · ${live} live${
         lowStock ? ` · ${lowStock} low stock` : ""

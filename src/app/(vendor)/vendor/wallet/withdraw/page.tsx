@@ -1,9 +1,6 @@
 import { requireVendor } from "@/lib/auth/roles";
 import { getVendorWalletSummary } from "@/lib/vendors/repository";
-import {
-  DashboardLayout,
-  VENDOR_NAV,
-} from "@/components/dashboard/DashboardLayout";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { WithdrawForm } from "@/components/vendor/WithdrawForm";
 
 export default async function VendorWithdrawPage() {
@@ -12,11 +9,8 @@ export default async function VendorWithdrawPage() {
 
   return (
     <DashboardLayout
-      role="vendor"
-      nav={VENDOR_NAV}
-      eyebrow="Payout"
       title="Withdraw funds"
-      description="Requests are reviewed by Kay admin. Bank details must be complete in Settings."
+      description="Kay reviews each request."
     >
       <WithdrawForm available={wallet.available} />
     </DashboardLayout>

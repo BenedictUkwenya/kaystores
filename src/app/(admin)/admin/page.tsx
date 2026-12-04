@@ -4,19 +4,23 @@ import { requireAdmin } from "@/lib/auth/roles";
 import { countSupportThreadsNeedingAttention } from "@/lib/support/repository";
 import { countAdminTodo, isActiveJob, loadAdminJobs } from "@/lib/jobs";
 import { JOB_KIND_LABELS, isJobKind } from "@/lib/jobs/labels";
-import {
-  ADMIN_NAV,
-  DashboardLayout,
-} from "@/components/dashboard/DashboardLayout";
-import { JobInboxLanes } from "@/components/jobs/JobInboxLanes";
-import { HowKayWorks } from "@/components/jobs/HowKayWorks";
+import { JOB_SORTS, JOB_SORT_VALUES, jobInTab, jobMatches, jobTabOptions, sortJobs } from "@/lib/jobs/list";
+import { oneOf, param, plural, type ListSearchParams } from "@/lib/dashboard/list";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
+import { UrlListToolbar } from "@/components/dashboard/ListToolbar";
+import { JobList } from "@/components/jobs/JobList";
+import { IconArrowRight } from "@/components/ui/Icons";
 
-type Props = { searchParams: Promise<{ kind?: string }> };
+const TODAY_TABS = ["yours", "vendor", "client", "open"] as const;
 
-export default async function AdminTodayPage({ searchParams }: Props) {
+export default async function AdminTodayPage({ searchParams }: { searchParams: ListSearchParams }) {
   await requireAdmin();
-  const { kind: kindParam } = await searchParams;
-  const kind = kindParam && isJobKind(kindParam) ? kindParam : null;
+  const sp = await searchParams;
+  const kindParam = param(sp.kind);
+  const kind = isJobKind(kindParam) ? kindParam : null;
+  const q = param(sp.q);
+  const tab = oneOf(param(sp.tab), TODAY_TABS);
+  const sort = oneOf(param(sp.sort), JOB_SORT_VALUES);
 
   const [allJobs, stats, support] = await Promise.all([
     loadAdminJobs(),
@@ -24,87 +28,75 @@ export default async function AdminTodayPage({ searchParams }: Props) {
     countSupportThreadsNeedingAttention().catch(() => 0),
   ]);
   const active = allJobs.filter(isActiveJob);
-  const jobs = kind ? active.filter((job) => job.kind === kind) : active;
   const todo = countAdminTodo(active);
+  const scoped = active.filter((job) => (!kind || job.kind === kind) && jobMatches(job, q));
+  const visible = sortJobs(
+    scoped.filter((job) => jobInTab(job, tab)),
+    sort,
+  );
 
   const alsoWaiting = [
-    { href: "/admin/support", label: "support messages to answer", count: support },
-    { href: "/admin/payouts", label: "vendor payouts to review", count: stats.pendingWithdrawals },
-    {
-      href: "/admin/vendors/applications",
-      label: "vendor applications",
-      count: stats.pendingVendorApplications,
-    },
-  ].filter((item) => item.count > 0);
-
-  const filters = [
-    { href: "/admin", label: "Everything", count: todo.total, active: !kind },
-    ...(["gift", "kitchen", "concierge"] as const).map((k) => ({
-      href: `/admin?kind=${k}`,
-      label: JOB_KIND_LABELS[k],
-      count: todo[k],
-      active: kind === k,
-    })),
+    { href: "/admin/support", label: "Messages to answer", count: support },
+    { href: "/admin/payouts", label: "Payouts to review", count: stats.pendingWithdrawals },
+    { href: "/admin/vendors/applications", label: "Vendor applications", count: stats.pendingVendorApplications },
   ];
 
   return (
     <DashboardLayout
-      role="admin"
-      nav={ADMIN_NAV}
-      eyebrow="Today"
-      title={
-        todo.total === 0
-          ? "You're all caught up"
-          : `${todo.total} ${todo.total === 1 ? "thing needs" : "things need"} you`
+      title={todo.total === 0 ? "You're all caught up" : `${plural(todo.total, "thing")} ${todo.total === 1 ? "needs" : "need"} you`}
+      description={
+        todo.total > 0
+          ? (["gift", "kitchen", "concierge"] as const)
+              .filter((k) => todo[k] > 0)
+              .map((k) => `${todo[k]} ${JOB_KIND_LABELS[k].toLowerCase()}`)
+              .join(" · ")
+          : undefined
       }
-      description="Every gift order, cake request and concierge request in one place, sorted by whose turn it is. Start at the top of “Your turn”."
-      badge="Admin"
     >
-      <div className="space-y-6">
-        <HowKayWorks defaultOpen={todo.total === 0 && active.length === 0} />
-
-        <div className="flex flex-wrap items-center gap-2">
-          {filters.map((f) => (
-            <Link
-              key={f.href}
-              href={f.href}
-              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12px] font-medium ${
-                f.active
-                  ? "border-[#111111] bg-[#111111] text-white"
-                  : "border-kay-border bg-kay-surface-elevated text-kay-muted hover:text-kay-fg"
-              }`}
-            >
-              {f.label}
-              {f.count > 0 && (
-                <span
-                  className={`rounded-full px-1.5 text-[10px] font-semibold ${
-                    f.active ? "bg-kay-gold text-[#111111]" : "bg-kay-gold-light text-kay-fg"
-                  }`}
-                >
-                  {f.count}
-                </span>
-              )}
-            </Link>
-          ))}
-        </div>
-
-        {alsoWaiting.length > 0 && (
-          <div className="flex flex-wrap gap-2 text-[12px]">
-            <span className="text-kay-subtle">Also waiting:</span>
-            {alsoWaiting.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="rounded-full border border-kay-border-light bg-kay-surface-elevated px-3 py-1 text-kay-fg hover:border-kay-gold"
-              >
-                <strong>{item.count}</strong> {item.label}
-              </Link>
-            ))}
-          </div>
-        )}
-
-        <JobInboxLanes jobs={jobs} />
+      <div className="mb-5 grid grid-cols-3 gap-2 sm:gap-3">
+        {alsoWaiting.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={`group flex flex-col justify-between rounded-2xl border p-3 transition-colors sm:p-4 ${
+              item.count > 0
+                ? "border-kay-gold/40 bg-kay-gold-light/25 hover:border-kay-gold"
+                : "border-kay-border-light bg-kay-surface-elevated hover:border-kay-border"
+            }`}
+          >
+            <span className="font-serif text-[24px] leading-none text-kay-fg sm:text-[28px]">{item.count}</span>
+            <span className="mt-2 flex items-center gap-1 text-[11px] leading-tight text-kay-muted sm:text-[12px]">
+              {item.label}
+              <IconArrowRight className="hidden h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100 sm:block" />
+            </span>
+          </Link>
+        ))}
       </div>
+
+      <UrlListToolbar
+        placeholder="Search any order, request, client or vendor…"
+        tabs={jobTabOptions(scoped, TODAY_TABS)}
+        sorts={JOB_SORTS}
+        filters={[
+          {
+            param: "kind",
+            label: "Type",
+            options: [
+              { value: "all", label: "All types" },
+              { value: "gift", label: "Gift orders" },
+              { value: "kitchen", label: "Kay Kitchen" },
+              { value: "concierge", label: "Concierge" },
+            ],
+          },
+        ]}
+        summary={q ? `${plural(visible.length, "result")} for “${q}”` : undefined}
+      />
+
+      <JobList
+        jobs={visible}
+        showKind={!kind}
+        empty={q ? `Nothing matches “${q}”.` : tab === "yours" ? "Nothing waiting on you. Nice." : "Nothing here."}
+      />
     </DashboardLayout>
   );
 }

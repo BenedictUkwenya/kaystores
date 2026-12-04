@@ -1,8 +1,8 @@
 "use client";
+import { useRefresh } from "@/hooks/useRefresh";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ProductPlacementPicker } from "@/components/vendor/ProductPlacementPicker";
@@ -37,7 +37,7 @@ type Props = {
 const STEPS = ["Vendor", "Defaults", "Files", "Preview"] as const;
 
 export function AdminProductImportWizard({ vendors, initialVendorId }: Props) {
-  const router = useRouter();
+  const { refresh, refreshing } = useRefresh();
   const [step, setStep] = useState(0);
   const [query, setQuery] = useState("");
   const [vendorId, setVendorId] = useState(initialVendorId ?? "");
@@ -59,7 +59,8 @@ export function AdminProductImportWizard({ vendors, initialVendorId }: Props) {
 
   const [rows, setRows] = useState<PreviewRow[]>([]);
   const [skipIndexes, setSkipIndexes] = useState<Set<number>>(new Set());
-  const [loading, setLoading] = useState(false);
+  const [loadingRequest, setLoading] = useState(false);
+  const loading = loadingRequest || refreshing;
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CommitResult | null>(null);
 
@@ -151,7 +152,7 @@ export function AdminProductImportWizard({ vendors, initialVendorId }: Props) {
         errors: data.errors ?? [],
         skipped: data.skipped ?? 0,
       });
-      router.refresh();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Import failed.");
     } finally {

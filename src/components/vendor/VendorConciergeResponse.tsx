@@ -1,7 +1,7 @@
 "use client";
+import { useRefresh } from "@/hooks/useRefresh";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
@@ -13,13 +13,14 @@ type Props = {
 };
 
 export function VendorConciergeResponse({ item }: Props) {
-  const router = useRouter();
+  const { refresh, refreshing } = useRefresh();
   const [notes, setNotes] = useState(item.vendorNotes);
   const [quotedPrice, setQuotedPrice] = useState(
     item.quotedPrice != null ? String(item.quotedPrice) : "",
   );
   const [images, setImages] = useState<File[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loadingRequest, setLoading] = useState(false);
+  const loading = loadingRequest || refreshing;
   const responded = item.status !== "pending";
   const notSelected = item.outcome === "not_chosen";
 
@@ -47,7 +48,7 @@ export function VendorConciergeResponse({ item }: Props) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Update failed");
-      router.refresh();
+      refresh();
     } catch (err) {
       alert(err instanceof Error ? err.message : "Update failed");
     } finally {

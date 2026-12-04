@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { ListToolbar } from "@/components/dashboard/ListToolbar";
 import type { AdminUser, PendingRoleInvite } from "@/types/dashboard";
 import { formatMemberSince } from "@/components/account/account-utils";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
@@ -9,6 +11,12 @@ import { AdminUserActions } from "@/components/admin/AdminUserActions";
 import { AdminPendingInviteActions } from "@/components/admin/AdminPendingInviteActions";
 
 type RoleFilter = "all" | "admin" | "vendor" | "customer" | "invited";
+
+const SORTS = [
+  { value: "newest", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
+  { value: "name", label: "Name A–Z" },
+];
 
 type Props = {
   users: AdminUser[];
@@ -21,7 +29,9 @@ export function AdminUsersList({
   pendingInvites,
   currentAdminId,
 }: Props) {
-  const [query, setQuery] = useState("");
+  const initialQuery = useSearchParams().get("q") ?? "";
+  const [query, setQuery] = useState(initialQuery);
+  const [sort, setSort] = useState("newest");
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
 
   const counts = useMemo(
@@ -46,8 +56,14 @@ export function AdminUsersList({
         (u.fullName?.toLowerCase().includes(q) ?? false) ||
         (u.businessName?.toLowerCase().includes(q) ?? false)
       );
-    });
-  }, [users, query, roleFilter]);
+    }).sort((a, b) =>
+      sort === "name"
+        ? (a.fullName || a.email).localeCompare(b.fullName || b.email)
+        : sort === "oldest"
+          ? a.createdAt.localeCompare(b.createdAt)
+          : b.createdAt.localeCompare(a.createdAt),
+    );
+  }, [users, query, roleFilter, sort]);
 
   const filteredInvites = useMemo(() => {
     if (roleFilter !== "invited") return [];
@@ -72,59 +88,25 @@ export function AdminUsersList({
   const showingInvites = roleFilter === "invited";
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-2">
-          {filters.map((tab) => {
-            const active = roleFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setRoleFilter(tab.id)}
-                className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors ${
-                  active
-                    ? "bg-kay-fg text-kay-bg"
-                    : "border border-kay-border text-kay-muted hover:border-kay-fg hover:text-kay-fg"
-                }`}
-              >
-                {tab.label}
-                <span className="ml-1.5 opacity-70">({counts[tab.id]})</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="relative w-full sm:max-w-xs">
-          <label htmlFor="user-search" className="sr-only">
-            Search users
-          </label>
-          <input
-            id="user-search"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={
-              showingInvites
-                ? "Search invited email…"
-                : "Search name, email, business…"
-            }
-            className="h-10 w-full rounded-full border border-kay-border-light bg-kay-surface-elevated pl-10 pr-4 text-[13px] text-kay-fg outline-none placeholder:text-kay-subtle focus:border-kay-fg/40"
-          />
-          <span
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-kay-subtle"
-            aria-hidden
-          >
-            ⌕
-          </span>
-        </div>
-      </div>
-
-      <p className="text-[12px] text-kay-subtle">
-        {showingInvites
-          ? `Showing ${filteredInvites.length} of ${pendingInvites.length} pending invites`
-          : `Showing ${filteredUsers.length} of ${users.length} members`}
-      </p>
+    <div className="space-y-1">
+      <ListToolbar
+        placeholder={showingInvites ? "Search invited email…" : "Search name, email, business…"}
+        query={query}
+        onQuery={setQuery}
+        tabs={filters.map((t) => ({ value: t.id, label: t.label, count: counts[t.id] }))}
+        tab={roleFilter}
+        onTab={(t) => setRoleFilter(t as RoleFilter)}
+        sorts={showingInvites ? undefined : SORTS}
+        sort={sort}
+        onSort={setSort}
+        summary={
+          query
+            ? showingInvites
+              ? `${filteredInvites.length} of ${pendingInvites.length} invites`
+              : `${filteredUsers.length} of ${users.length} members`
+            : undefined
+        }
+      />
 
       {showingInvites ? (
         <DataTable<PendingRoleInvite>

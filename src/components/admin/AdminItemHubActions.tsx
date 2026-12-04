@@ -1,7 +1,7 @@
 "use client";
+import { useRefresh } from "@/hooks/useRefresh";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 
 type Props = {
@@ -12,8 +12,9 @@ type Props = {
 };
 
 export function AdminItemHubActions({ orderId, itemId, status, orderPaid }: Props) {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
+  const { refresh, refreshing } = useRefresh();
+  const [loadingRequest, setLoading] = useState(false);
+  const loading = loadingRequest || refreshing;
   const [failing, setFailing] = useState(false);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
@@ -31,7 +32,7 @@ export function AdminItemHubActions({ orderId, itemId, status, orderPaid }: Prop
       if (!res.ok) throw new Error(data.error ?? "Update failed");
       setFailing(false);
       setNote("");
-      router.refresh();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Update failed");
     } finally {

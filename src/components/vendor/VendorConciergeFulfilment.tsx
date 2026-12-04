@@ -1,7 +1,7 @@
 "use client";
 
+import { useRefresh } from "@/hooks/useRefresh";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import type { VendorConciergeItem } from "@/types/concierge";
 
@@ -11,8 +11,9 @@ type Props = {
 };
 
 export function VendorConciergeFulfilment({ item, hub }: Props) {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
+  const { refresh, refreshing } = useRefresh();
+  const [loadingRequest, setLoading] = useState(false);
+  const loading = loadingRequest || refreshing;
   const [error, setError] = useState<string | null>(null);
 
   if (item.outcome !== "selected") return null;
@@ -33,7 +34,7 @@ export function VendorConciergeFulfilment({ item, hub }: Props) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Update failed");
-      router.refresh();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Update failed");
     } finally {

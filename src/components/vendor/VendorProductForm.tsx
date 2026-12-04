@@ -1,7 +1,7 @@
 "use client";
 
+import { useRefresh } from "@/hooks/useRefresh";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
@@ -47,7 +47,7 @@ export function VendorProductForm({
   variant = "vendor",
   initialBrand,
 }: Props) {
-  const router = useRouter();
+  const { router, refresh, refreshing } = useRefresh();
   const isEdit = Boolean(product);
   const isAdmin = variant === "admin";
   const imageFolder = vendorId || KAY_PRODUCT_IMAGE_FOLDER;
@@ -109,7 +109,8 @@ export function VendorProductForm({
   const [slugStatus, setSlugStatus] = useState<SlugStatus>("idle");
   const [slugSuggestions, setSlugSuggestions] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loadingRequest, setLoading] = useState(false);
+  const loading = loadingRequest || refreshing;
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
@@ -284,7 +285,7 @@ export function VendorProductForm({
       if (!res.ok) throw new Error(data.error ?? "Save failed");
 
       router.push(isAdmin ? "/admin/products" : "/vendor/products");
-      router.refresh();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed");
     } finally {
@@ -313,7 +314,7 @@ export function VendorProductForm({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Delete failed");
       router.push(isAdmin ? "/admin/products" : "/vendor/products");
-      router.refresh();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Delete failed");
     } finally {

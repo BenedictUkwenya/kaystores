@@ -1,7 +1,7 @@
 "use client";
+import { useRefresh } from "@/hooks/useRefresh";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
@@ -17,8 +17,10 @@ function verifyKey(requestId: string) {
 }
 
 export function ConciergeOfferResponse({ detail }: Props) {
-  const router = useRouter();
-  const [loading, setLoading] = useState<string | null>(null);
+  const { refresh, refreshing } = useRefresh();
+  const [loadingRequest, setLoading] = useState<string | null>(null);
+  const [lastAction, setLastAction] = useState<string | null>(null);
+  const loading = loadingRequest ?? (refreshing ? lastAction : null);
   const [showRevise, setShowRevise] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [verifyEmail, setVerifyEmail] = useState("");
@@ -65,6 +67,7 @@ export function ConciergeOfferResponse({ detail }: Props) {
     }
 
     setLoading(action);
+    setLastAction(action);
     try {
       const res = await fetch("/api/concierge/respond-offer", {
         method: "POST",
@@ -81,7 +84,7 @@ export function ConciergeOfferResponse({ detail }: Props) {
       if (email && !storedEmail) {
         sessionStorage.setItem(verifyKey(detail.id), email);
       }
-      router.refresh();
+      refresh();
     } catch (err) {
       alert(err instanceof Error ? err.message : "Something went wrong");
     } finally {

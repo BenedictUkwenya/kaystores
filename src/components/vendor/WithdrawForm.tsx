@@ -1,7 +1,7 @@
 "use client";
+import { useRefresh } from "@/hooks/useRefresh";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -11,9 +11,10 @@ type Props = {
 };
 
 export function WithdrawForm({ available }: Props) {
-  const router = useRouter();
+  const { router, refresh, refreshing } = useRefresh();
   const [amount, setAmount] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loadingRequest, setLoading] = useState(false);
+  const loading = loadingRequest || refreshing;
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -29,7 +30,7 @@ export function WithdrawForm({ available }: Props) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Request failed");
       router.push("/vendor/wallet");
-      router.refresh();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Request failed");
     } finally {

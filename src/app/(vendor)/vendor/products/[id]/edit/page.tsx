@@ -2,10 +2,7 @@ import { notFound } from "next/navigation";
 import { requireVendor } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
 import { mapProductRow } from "@/types/product";
-import {
-  DashboardLayout,
-  VENDOR_NAV,
-} from "@/components/dashboard/DashboardLayout";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { VendorProductForm } from "@/components/vendor/VendorProductForm";
 
 type Props = { params: Promise<{ id: string }> };
@@ -26,9 +23,6 @@ export default async function EditVendorProductPage({ params }: Props) {
 
   return (
     <DashboardLayout
-      role="vendor"
-      nav={VENDOR_NAV}
-      eyebrow="Edit listing"
       title={product.name}
       description={`Status: ${product.status ?? "draft"}`}
     >

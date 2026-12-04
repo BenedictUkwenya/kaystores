@@ -1,20 +1,23 @@
 "use client";
 
+import { useRefresh } from "@/hooks/useRefresh";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import type { Vendor } from "@/types/dashboard";
 
 type Props = { vendor: Vendor };
 
 export function AdminVendorActions({ vendor }: Props) {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
+  const { refresh, refreshing } = useRefresh();
+  const [loadingRequest, setLoading] = useState(false);
+  const loading = loadingRequest || refreshing;
+  const [running, setRunning] = useState<string | null>(null);
   const [trusted, setTrusted] = useState(vendor.canListAfterDark);
   const [tableTrusted, setTableTrusted] = useState(vendor.canListTable);
 
   async function act(action: string, extra?: Record<string, unknown>) {
     setLoading(true);
+    setRunning(action);
     try {
       const res = await fetch(`/api/admin/vendors/${vendor.id}`, {
         method: "PATCH",
@@ -25,7 +28,7 @@ export function AdminVendorActions({ vendor }: Props) {
         const data = await res.json();
         throw new Error(data.error ?? "Action failed");
       }
-      router.refresh();
+      refresh();
     } catch (err) {
       alert(err instanceof Error ? err.message : "Action failed");
     } finally {
@@ -56,7 +59,7 @@ export function AdminVendorActions({ vendor }: Props) {
           <Button
             type="button"
             size="sm"
-            disabled={loading}
+            loading={loading && running === "approve"} disabled={loading}
             onClick={() =>
               act("approve", {
                 canListAfterDark: trusted,
@@ -70,7 +73,7 @@ export function AdminVendorActions({ vendor }: Props) {
             type="button"
             size="sm"
             variant="secondary"
-            disabled={loading}
+            loading={loading && running === "reject"} disabled={loading}
             onClick={() => act("reject")}
           >
             Reject
@@ -83,7 +86,7 @@ export function AdminVendorActions({ vendor }: Props) {
             type="button"
             size="sm"
             variant="secondary"
-            disabled={loading}
+            loading={loading && running === "toggle_trusted"} disabled={loading}
             onClick={() =>
               act("toggle_trusted", {
                 canListAfterDark: !vendor.canListAfterDark,
@@ -96,7 +99,7 @@ export function AdminVendorActions({ vendor }: Props) {
             type="button"
             size="sm"
             variant="secondary"
-            disabled={loading}
+            loading={loading && running === "toggle_table"} disabled={loading}
             onClick={() =>
               act("toggle_table", { canListTable: !vendor.canListTable })
             }
@@ -107,7 +110,7 @@ export function AdminVendorActions({ vendor }: Props) {
             type="button"
             size="sm"
             variant="secondary"
-            disabled={loading}
+            loading={loading && running === "suspend"} disabled={loading}
             onClick={() => act("suspend")}
           >
             Suspend

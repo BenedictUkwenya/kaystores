@@ -1,5 +1,5 @@
 import { requireAdmin } from "@/lib/auth/roles";
-import { ADMIN_NAV, DashboardLayout } from "@/components/dashboard/DashboardLayout";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { getProducts } from "@/lib/products/queries";
 import { getHomePicksConfig } from "@/lib/storefront/home-picks";
 import { getSeasonConfig } from "@/lib/storefront/season-server";
@@ -29,12 +29,8 @@ export default async function AdminStorefrontPage() {
 
   return (
     <DashboardLayout
-      role="admin"
-      nav={ADMIN_NAV}
-      eyebrow="Catalogue"
-      title="Storefront"
-      description="Choose what the home page shows, and switch the Christmas theme on or off."
-      badge="Admin"
+      title="Home page"
+      description="The &ldquo;Picked for you&rdquo; carousel and the Christmas theme."
     >
       <div className="space-y-12">
         <section>

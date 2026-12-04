@@ -1,7 +1,7 @@
 "use client";
+import { useRefresh } from "@/hooks/useRefresh";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import type { ShippingHub } from "@/types/shipping";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -64,14 +64,15 @@ function hubToForm(hub: ShippingHub): FormState {
 }
 
 export function AdminShippingHubsManager({ initialHubs }: Props) {
-  const router = useRouter();
+  const { refresh: refreshPage, refreshing } = useRefresh();
   const [hubs, setHubs] = useState(initialHubs);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [editing, setEditing] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loadingRequest, setLoading] = useState(false);
+  const loading = loadingRequest || refreshing;
   const [error, setError] = useState("");
 
-  async function refresh() {
+  async function reloadHubs() {
     const res = await fetch("/api/admin/hubs");
     const data = await res.json();
     if (res.ok) setHubs(data.hubs ?? []);
@@ -108,10 +109,10 @@ export function AdminShippingHubsManager({ initialHubs }: Props) {
       );
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Could not save hub.");
-      await refresh();
+      await reloadHubs();
       setForm(emptyForm());
       setEditing(false);
-      router.refresh();
+      refreshPage();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed.");
     } finally {
@@ -127,8 +128,8 @@ export function AdminShippingHubsManager({ initialHubs }: Props) {
       const res = await fetch(`/api/admin/hubs/${id}`, { method: "DELETE" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Could not delete hub.");
-      await refresh();
-      router.refresh();
+      await reloadHubs();
+      refreshPage();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Delete failed.");
     } finally {

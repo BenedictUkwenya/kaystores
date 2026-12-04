@@ -1,6 +1,8 @@
 import { Header } from "@/components/layout/Header";
 import { DashboardNavAttentionProvider } from "@/components/dashboard/DashboardNavAttention";
+import { DashboardShell } from "@/components/dashboard/shell/DashboardShell";
 import {
+  getProfile,
   getProfileRole,
   getSessionUser,
   getVendorByUserId,
@@ -14,21 +16,33 @@ export default async function VendorGroupLayout({
 }) {
   const user = await getSessionUser();
   const role = user ? await getProfileRole(user.id) : null;
-  let attention = {};
+  const vendor = role === "vendor" && user ? await getVendorByUserId(user.id) : null;
 
-  if (role === "vendor" && user) {
-    const vendor = await getVendorByUserId(user.id);
-    if (vendor?.status === "approved") {
-      attention = await resolveVendorNavAttention(vendor.id);
-    }
+  // Only approved vendors get the dashboard chrome; everyone else sees the
+  // onboarding / pending pages inside the normal shop header.
+  if (!user || !vendor || vendor.status !== "approved") {
+    return (
+      <>
+        <Header />
+        <main className="min-h-[70vh] flex-1 bg-kay-bg">{children}</main>
+      </>
+    );
   }
 
+  const [attention, profile] = await Promise.all([
+    resolveVendorNavAttention(vendor.id),
+    getProfile(user.id),
+  ]);
+
   return (
-    <>
-      <Header />
-      <DashboardNavAttentionProvider attention={attention}>
-        <main className="min-h-[70vh] flex-1 bg-kay-bg">{children}</main>
-      </DashboardNavAttentionProvider>
-    </>
+    <DashboardNavAttentionProvider attention={attention}>
+      <DashboardShell
+        role="vendor"
+        userName={vendor.businessName || profile?.fullName || null}
+        userEmail={user.email ?? null}
+      >
+        {children}
+      </DashboardShell>
+    </DashboardNavAttentionProvider>
   );
 }

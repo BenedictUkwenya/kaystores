@@ -1,7 +1,7 @@
 "use client";
+import { useRefresh } from "@/hooks/useRefresh";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { formatNaira } from "@/lib/data/home";
 import type { FeaturedSlot } from "@/lib/ai/featured";
 
@@ -14,7 +14,7 @@ export function AdminKayFeatured({
   products: ProductOption[];
   slots: FeaturedSlot[];
 }) {
-  const router = useRouter();
+  const { refresh, refreshing } = useRefresh();
   const [query, setQuery] = useState("");
   const [productId, setProductId] = useState("");
   const [amount, setAmount] = useState("");
@@ -22,7 +22,8 @@ export function AdminKayFeatured({
   const [endsAt, setEndsAt] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [savingRequest, setSaving] = useState(false);
+  const saving = savingRequest || refreshing;
 
   const matches = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -53,7 +54,7 @@ export function AdminKayFeatured({
       setAmount("");
       setNote("");
       setProductId("");
-      router.refresh();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save");
     } finally {
@@ -63,7 +64,7 @@ export function AdminKayFeatured({
 
   async function remove(id: string) {
     await fetch(`/api/admin/kay-featured/${id}`, { method: "DELETE" });
-    router.refresh();
+    refresh();
   }
 
   return (

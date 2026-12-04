@@ -30,17 +30,19 @@ export function DataTable<T>({
     );
   }
 
-  const mobileColumns = columns.filter((col) => !col.hideOnMobile);
+  const [titleColumn, ...restColumns] = columns;
+  const mobileColumns = restColumns.filter((col) => !col.hideOnMobile);
 
   return (
     <>
-      <ul className="space-y-3 lg:hidden">
+      <ul className="space-y-2.5 lg:hidden">
         {rows.map((row) => (
           <li
             key={keyFn(row)}
-            className="rounded-2xl border border-kay-border-light bg-kay-surface-elevated p-4 shadow-[var(--kay-card-shadow)]"
+            className="rounded-2xl border border-kay-border-light bg-kay-surface-elevated p-4"
           >
-            <dl className="space-y-2.5">
+            <div className="text-[14px] text-kay-fg">{titleColumn.render(row)}</div>
+            <dl className={`space-y-2 ${mobileColumns.length ? "mt-3 border-t border-kay-border-light pt-3" : ""}`}>
               {mobileColumns.map((col) => (
                 <div
                   key={col.key}
@@ -59,15 +61,15 @@ export function DataTable<T>({
         ))}
       </ul>
 
-      <div className="hidden overflow-hidden rounded-[24px] border border-kay-border-light bg-kay-surface-elevated shadow-[var(--kay-card-shadow)] lg:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-kay-border-light bg-kay-surface-elevated lg:block">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-[13px]">
             <thead>
-              <tr className="border-b border-kay-border-light bg-[#111111]">
+              <tr className="border-b border-kay-border-light bg-kay-surface/60">
                 {columns.map((col) => (
                   <th
                     key={col.key}
-                    className={`px-5 py-3.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/55 ${col.className ?? ""}`}
+                    className={`px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-kay-subtle ${col.className ?? ""}`}
                   >
                     {col.header}
                   </th>
@@ -78,12 +80,12 @@ export function DataTable<T>({
               {rows.map((row) => (
                 <tr
                   key={keyFn(row)}
-                  className="transition-colors hover:bg-kay-gold-light/15"
+                  className="transition-colors hover:bg-kay-surface/50"
                 >
                   {columns.map((col) => (
                     <td
                       key={col.key}
-                      className={`px-5 py-4 text-kay-fg ${col.className ?? ""}`}
+                      className={`px-5 py-3.5 text-kay-fg ${col.className ?? ""}`}
                     >
                       {col.render(row)}
                     </td>

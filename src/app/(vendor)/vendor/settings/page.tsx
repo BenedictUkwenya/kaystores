@@ -1,9 +1,6 @@
 import Link from "next/link";
 import { requireVendor } from "@/lib/auth/roles";
-import {
-  DashboardLayout,
-  VENDOR_NAV,
-} from "@/components/dashboard/DashboardLayout";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { VendorSettingsForm } from "@/components/vendor/VendorSettingsForm";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
 import { PortalActionCard } from "@/components/dashboard/PortalPrimitives";
@@ -14,11 +11,8 @@ export default async function VendorSettingsPage() {
 
   return (
     <DashboardLayout
-      role="vendor"
-      nav={VENDOR_NAV}
-      eyebrow="Profile"
       title="Settings"
-      description="Business details and bank information for payouts. Keep these accurate so withdrawals stay smooth."
+      description="Business and bank details."
       actions={<StatusBadge status={vendor.status} />}
     >
       <div className="mb-6 grid gap-3 sm:grid-cols-3">

@@ -1,7 +1,7 @@
 "use client";
+import { useRefresh } from "@/hooks/useRefresh";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import type { ShippingSettings } from "@/types/shipping-settings";
 import { TERMINAL_CHECKOUT_PAUSED } from "@/types/shipping-settings";
 import { Input } from "@/components/ui/Input";
@@ -13,13 +13,14 @@ type Props = {
 };
 
 export function AdminShippingSettingsForm({ initial }: Props) {
-  const router = useRouter();
+  const { refresh, refreshing } = useRefresh();
   const [terminalEnabled, setTerminalEnabled] = useState(initial.terminalEnabled);
   const [manualEnabled, setManualEnabled] = useState(initial.manualEnabled);
   const [manualFee, setManualFee] = useState(String(initial.manualFee));
   const [manualLabel, setManualLabel] = useState(initial.manualLabel);
   const [manualEta, setManualEta] = useState(initial.manualEta ?? "");
-  const [loading, setLoading] = useState(false);
+  const [loadingRequest, setLoading] = useState(false);
+  const loading = loadingRequest || refreshing;
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
 
@@ -47,7 +48,7 @@ export function AdminShippingSettingsForm({ initial }: Props) {
       setManualLabel(data.settings.manualLabel);
       setManualEta(data.settings.manualEta ?? "");
       setSaved(true);
-      router.refresh();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed.");
     } finally {

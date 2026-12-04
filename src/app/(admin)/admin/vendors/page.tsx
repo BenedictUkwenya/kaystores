@@ -1,31 +1,41 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/roles";
 import { fetchAllVendors } from "@/lib/admin/repository";
-import {
-  ADMIN_NAV,
-  DashboardLayout,
-} from "@/components/dashboard/DashboardLayout";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
+import { UrlListToolbar } from "@/components/dashboard/ListToolbar";
+import { byDate, byText, matchesQuery, oneOf, param, plural, type ListSearchParams } from "@/lib/dashboard/list";
 import { DataTable } from "@/components/dashboard/DataTable";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
 import { DashboardEmptyState } from "@/components/dashboard/DashboardEmptyState";
 import { IconPlus, IconStore, IconUsers } from "@/components/ui/Icons";
 import type { Vendor } from "@/types/dashboard";
 
-export default async function AdminVendorsPage() {
+const TABS = ["all", "approved", "pending", "suspended", "rejected"] as const;
+const SORTS = [
+  { value: "name", label: "Name A–Z" },
+  { value: "newest", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
+];
+
+export default async function AdminVendorsPage({ searchParams }: { searchParams: ListSearchParams }) {
   await requireAdmin();
+  const sp = await searchParams;
+  const q = param(sp.q);
+  const tab = oneOf(param(sp.tab), TABS);
+  const sort = oneOf(param(sp.sort), SORTS.map((s) => s.value));
   const vendors = await fetchAllVendors();
+  const searched = vendors.filter((v) => matchesQuery(q, v.businessName, v.contactName, v.contactEmail, v.contactPhone));
+  const visible = searched
+    .filter((v) => tab === "all" || v.status === tab)
+    .sort(sort === "name" ? byText((v) => v.businessName) : byDate((v) => v.createdAt, sort === "newest"));
   const approved = vendors.filter((v) => v.status === "approved").length;
   const pending = vendors.filter((v) => v.status === "pending").length;
   const trusted = vendors.filter((v) => v.canListAfterDark).length;
 
   return (
     <DashboardLayout
-      role="admin"
-      nav={ADMIN_NAV}
-      eyebrow="Partners"
       title="Vendors"
-      description={`${vendors.length} partners · ${approved} approved · ${pending} pending · ${trusted} After Dark trusted.`}
-      badge="Admin"
+      description={`${approved} approved · ${pending} waiting for review · ${trusted} After Dark trusted`}
       actions={
         <>
           <Link
@@ -54,15 +64,27 @@ export default async function AdminVendorsPage() {
         <DashboardEmptyState
           icon={<IconStore className="h-6 w-6" />}
           title="No vendors yet"
-          description="Invite a curated partner or wait for self-apply applications with NIN verification."
+          description="Invite a partner, or wait for applications to come in."
           actionHref="/admin/vendors/invites"
           actionLabel="Send invite"
           secondaryHref="/admin/vendors/applications"
           secondaryLabel="View applications"
         />
       ) : (
+        <>
+        <UrlListToolbar
+          placeholder="Search business, contact, email or phone…"
+          tabs={TABS.map((t) => ({
+            value: t,
+            label: t === "all" ? "All" : t[0].toUpperCase() + t.slice(1),
+            count: searched.filter((v) => t === "all" || v.status === t).length,
+          }))}
+          sorts={SORTS}
+          summary={q ? `${plural(visible.length, "vendor")} found` : undefined}
+        />
         <DataTable<Vendor>
-          rows={vendors}
+          rows={visible}
+          emptyMessage="No vendors match."
           keyFn={(v) => v.id}
           columns={[
             {
@@ -128,6 +150,7 @@ export default async function AdminVendorsPage() {
             },
           ]}
         />
+        </>
       )}
     </DashboardLayout>
   );

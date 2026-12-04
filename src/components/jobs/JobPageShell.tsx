@@ -1,11 +1,7 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Job } from "@/lib/jobs/types";
 import { JOB_KIND_BOARD_HREF, JOB_KIND_LABELS } from "@/lib/jobs/labels";
-import {
-  ADMIN_NAV,
-  DashboardLayout,
-} from "@/components/dashboard/DashboardLayout";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { StageTracker } from "@/components/jobs/StageTracker";
 import { NextStepPanel } from "@/components/jobs/NextStepPanel";
 import { JobUrgencyBadge } from "@/components/jobs/JobBadges";
@@ -35,29 +31,14 @@ export function JobPageShell({
 }: Props) {
   return (
     <DashboardLayout
-      role="admin"
-      nav={ADMIN_NAV}
-      eyebrow={`${JOB_KIND_LABELS[job.kind]} · ${job.reference}`}
+      back={{ href: JOB_KIND_BOARD_HREF[job.kind], label: `${JOB_KIND_LABELS[job.kind]} · ${job.reference}` }}
       title={job.title}
       description={job.subtitle}
-      badge="Admin"
-      actions={
-        <Link
-          href={JOB_KIND_BOARD_HREF[job.kind]}
-          className="inline-flex h-10 items-center rounded-full border border-kay-border px-5 text-[12px] font-medium text-kay-fg hover:border-kay-fg"
-        >
-          ← All {JOB_KIND_LABELS[job.kind].toLowerCase()}s
-        </Link>
-      }
+      badge={<JobUrgencyBadge urgency={job.urgency} />}
     >
-      <div className="space-y-6">
-        <div className="rounded-2xl border border-kay-border-light bg-kay-surface-elevated p-4 shadow-[var(--kay-card-shadow)]">
-          <div className="mb-3 flex items-center gap-2">
-            <JobUrgencyBadge urgency={job.urgency} />
-            {job.neededBy && (
-              <span className="text-[12px] text-kay-muted">Needed by {job.neededBy}</span>
-            )}
-          </div>
+      <div className="space-y-5">
+        <div className="rounded-2xl border border-kay-border-light bg-kay-surface-elevated p-4">
+          {job.neededBy && <p className="mb-3 text-[12px] text-kay-muted">Needed by {job.neededBy}</p>}
           <StageTracker kind={job.kind} stage={job.stage} />
         </div>
 
@@ -94,7 +75,7 @@ export function JobPageShell({
 
 export function DetailSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-kay-border-light bg-kay-surface-elevated p-5 shadow-[var(--kay-card-shadow)]">
+    <section className="rounded-2xl border border-kay-border-light bg-kay-surface-elevated p-5 ">
       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-kay-subtle">{title}</p>
       <div className="mt-3 space-y-1.5 text-[13px] text-kay-muted">{children}</div>
     </section>

@@ -1,7 +1,8 @@
 "use client";
+import { useRefresh } from "@/hooks/useRefresh";
 
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
@@ -14,7 +15,7 @@ import {
 import { isValidNin } from "@/lib/vendor/nin";
 
 export function VendorApplyForm() {
-  const router = useRouter();
+  const { router, refresh, refreshing } = useRefresh();
   const searchParams = useSearchParams();
   const inviteToken = searchParams.get("token") ?? "";
 
@@ -25,7 +26,8 @@ export function VendorApplyForm() {
   const [catalogDescription, setCatalogDescription] = useState("");
   const [nin, setNin] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loadingRequest, setLoading] = useState(false);
+  const loading = loadingRequest || refreshing;
   const [success, setSuccess] = useState<"pending" | "approved" | null>(null);
   const [bootstrapping, setBootstrapping] = useState(true);
 
@@ -59,11 +61,11 @@ export function VendorApplyForm() {
           clearVendorApplyDraft();
           if (result.status === "approved") {
             router.replace("/vendor");
-            router.refresh();
+            refresh();
             return;
           }
           setSuccess("pending");
-          router.refresh();
+          refresh();
         }
       } catch (err) {
         if (!cancelled) {
@@ -81,7 +83,7 @@ export function VendorApplyForm() {
     return () => {
       cancelled = true;
     };
-  }, [inviteToken, router]);
+  }, [inviteToken, router, refresh]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -110,11 +112,11 @@ export function VendorApplyForm() {
       clearVendorApplyDraft();
       if (result.status === "approved") {
         router.replace("/vendor");
-        router.refresh();
+        refresh();
         return;
       }
       setSuccess("pending");
-      router.refresh();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Application failed");
     } finally {

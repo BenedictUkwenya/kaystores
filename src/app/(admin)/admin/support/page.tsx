@@ -1,9 +1,6 @@
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth/roles";
-import {
-  ADMIN_NAV,
-  DashboardLayout,
-} from "@/components/dashboard/DashboardLayout";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { AdminSupportInbox } from "@/components/admin/AdminSupportInbox";
 
 export default async function AdminSupportPage() {
@@ -11,12 +8,8 @@ export default async function AdminSupportPage() {
 
   return (
     <DashboardLayout
-      role="admin"
-      nav={ADMIN_NAV}
-      eyebrow="Support"
-      title="Customer messages"
-      description="Reply to customers and vendors. Open threads needing a response are marked in the inbox."
-      badge="Admin"
+      title="Messages"
+      description="Chats with customers and vendors."
     >
       <Suspense
         fallback={

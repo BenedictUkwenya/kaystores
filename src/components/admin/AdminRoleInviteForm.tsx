@@ -1,7 +1,7 @@
 "use client";
 
+import { useRefresh } from "@/hooks/useRefresh";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { AdminInviteResultDialog } from "@/components/admin/AdminInviteResultDialog";
@@ -16,13 +16,14 @@ type ResultState = {
 } | null;
 
 export function AdminRoleInviteForm() {
-  const router = useRouter();
+  const { refresh, refreshing } = useRefresh();
   const [email, setEmail] = useState("");
   const [businessName, setBusinessName] = useState("");
   const [role, setRole] = useState<"admin" | "vendor">("admin");
   const [inviteMode, setInviteMode] = useState<InviteMode>("profile");
   const [result, setResult] = useState<ResultState>(null);
-  const [loading, setLoading] = useState(false);
+  const [loadingRequest, setLoading] = useState(false);
+  const loading = loadingRequest || refreshing;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -72,7 +73,7 @@ export function AdminRoleInviteForm() {
       }
       setEmail("");
       setBusinessName("");
-      router.refresh();
+      refresh();
     } catch (err) {
       setResult({
         variant: "error",

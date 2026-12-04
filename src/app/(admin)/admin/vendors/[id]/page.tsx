@@ -2,10 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/roles";
 import { fetchVendorById } from "@/lib/admin/repository";
-import {
-  ADMIN_NAV,
-  DashboardLayout,
-} from "@/components/dashboard/DashboardLayout";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { AdminVendorActions } from "@/components/admin/AdminVendorActions";
 import { AdminProductActions } from "@/components/admin/AdminProductActions";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
@@ -33,12 +30,10 @@ export default async function AdminVendorDetailPage({ params }: Props) {
 
   return (
     <DashboardLayout
-      role="admin"
-      nav={ADMIN_NAV}
-      eyebrow="Partner profile"
       title={vendor.businessName}
-      description={`${vendor.contactName} · ${vendor.onboardingSource.replace(/_/g, " ")} · After Dark ${vendor.canListAfterDark ? "trusted" : "not trusted"} · Table ${vendor.canListTable ? "allowed" : "not allowed"}`}
-      badge="Admin"
+      back={{ href: "/admin/vendors", label: "Vendors" }}
+      badge={<StatusBadge status={vendor.status} />}
+      description={`${vendor.contactName} · ${vendor.contactEmail}`}
       actions={
         vendor.status === "approved" ? (
           <>
@@ -61,8 +56,7 @@ export default async function AdminVendorDetailPage({ params }: Props) {
       }
     >
       <div className="space-y-6">
-        <div className="space-y-6 rounded-[24px] border border-kay-border-light bg-kay-surface-elevated p-6 shadow-[var(--kay-card-shadow)] sm:p-8">
-          <StatusBadge status={vendor.status} />
+        <div className="space-y-6 rounded-2xl border border-kay-border-light bg-kay-surface-elevated p-5 sm:p-6">
           <dl className="grid grid-cols-1 gap-4 text-[13px] sm:grid-cols-2">
             <div>
               <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-kay-subtle">
@@ -124,7 +118,7 @@ export default async function AdminVendorDetailPage({ params }: Props) {
           <AdminVendorActions vendor={vendor} />
         </div>
 
-        <section className="overflow-hidden rounded-[24px] border border-kay-border-light bg-kay-surface-elevated shadow-[var(--kay-card-shadow)]">
+        <section className="overflow-hidden rounded-2xl border border-kay-border-light bg-kay-surface-elevated">
           <div className="flex flex-wrap items-end justify-between gap-3 border-b border-kay-border-light px-5 py-5 sm:px-6">
             <div>
               <h2 className="font-serif text-[22px] text-kay-fg">Products</h2>

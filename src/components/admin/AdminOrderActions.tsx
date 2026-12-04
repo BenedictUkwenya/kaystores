@@ -1,7 +1,7 @@
 "use client";
 
+import { useRefresh } from "@/hooks/useRefresh";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 
@@ -28,7 +28,7 @@ export function AdminOrderActions({
   trackingUrl: initialUrl,
   isGift = false,
 }: Props) {
-  const router = useRouter();
+  const { refresh, refreshing } = useRefresh();
   const [trackingNumber, setTrackingNumber] = useState(initialTracking ?? "");
   const [trackingCarrier, setTrackingCarrier] = useState(initialCarrier ?? "");
   const [trackingUrl, setTrackingUrl] = useState(initialUrl ?? "");
@@ -38,7 +38,8 @@ export function AdminOrderActions({
   const [refundReference, setRefundReference] = useState("");
   const [cancelReason, setCancelReason] = useState("");
   const [showCancel, setShowCancel] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loadingRequest, setLoading] = useState(false);
+  const loading = loadingRequest || refreshing;
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -68,7 +69,7 @@ export function AdminOrderActions({
       if (!res.ok) throw new Error(data.error ?? "Update failed");
       setNotice(success);
       setShowCancel(false);
-      router.refresh();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Update failed");
     } finally {

@@ -1,7 +1,8 @@
 "use client";
+import { useRefresh } from "@/hooks/useRefresh";
+import { Spinner } from "@/components/ui/Spinner";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import type { AdminUser } from "@/types/dashboard";
 
 type Props = {
@@ -14,11 +15,13 @@ function ActionChip({
   children,
   onClick,
   disabled,
+  busy,
   variant = "default",
 }: {
   children: React.ReactNode;
   onClick: () => void;
   disabled?: boolean;
+  busy?: boolean;
   variant?: "default" | "danger" | "primary";
 }) {
   const styles = {
@@ -35,8 +38,9 @@ function ActionChip({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`inline-flex h-8 items-center rounded-full border px-3.5 text-[11px] font-medium tracking-wide transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${styles[variant]}`}
+      className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3.5 text-[11px] font-medium tracking-wide transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${styles[variant]}`}
     >
+      {busy && <Spinner className="h-3 w-3" />}
       {children}
     </button>
   );
@@ -47,8 +51,10 @@ export function AdminUserActions({
   currentAdminId,
   compact = false,
 }: Props) {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
+  const { refresh, refreshing } = useRefresh();
+  const [loadingRequest, setLoading] = useState(false);
+  const loading = loadingRequest || refreshing;
+  const [running, setRunning] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [businessName, setBusinessName] = useState(user.businessName ?? "");
   const panelRef = useRef<HTMLDivElement>(null);
@@ -74,6 +80,7 @@ export function AdminUserActions({
 
   async function act(action: string, extra?: Record<string, unknown>) {
     setLoading(true);
+    setRunning(action);
     try {
       const res = await fetch(`/api/admin/users/${user.id}`, {
         method: "PATCH",
@@ -83,7 +90,7 @@ export function AdminUserActions({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Action failed");
       setOpen(false);
-      router.refresh();
+      refresh();
     } catch (err) {
       alert(err instanceof Error ? err.message : "Action failed");
     } finally {
@@ -104,11 +111,11 @@ export function AdminUserActions({
         <div className="flex flex-wrap gap-2">
           {user.accountStatus === "active" ? (
             <>
-              <ActionChip disabled={loading} onClick={() => act("suspend")}>
+              <ActionChip busy={loading && running === "suspend"} disabled={loading} onClick={() => act("suspend")}>
                 Suspend
               </ActionChip>
               <ActionChip
-                disabled={loading}
+                busy={loading && running === "block"} disabled={loading}
                 variant="danger"
                 onClick={() => act("block")}
               >
@@ -117,7 +124,7 @@ export function AdminUserActions({
             </>
           ) : (
             <ActionChip
-              disabled={loading}
+              busy={loading && running === "activate"} disabled={loading}
               variant="primary"
               onClick={() => act("activate")}
             >
@@ -134,7 +141,7 @@ export function AdminUserActions({
         <div className="flex flex-wrap gap-2">
           {user.role !== "admin" && (
             <ActionChip
-              disabled={loading}
+              busy={loading && running === "make_admin"} disabled={loading}
               variant="primary"
               onClick={() => act("make_admin")}
             >
@@ -143,14 +150,14 @@ export function AdminUserActions({
           )}
           {user.role !== "vendor" && (
             <ActionChip
-              disabled={loading}
+              busy={loading && running === "make_vendor"} disabled={loading}
               onClick={() => act("make_vendor", { businessName })}
             >
               Grant vendor
             </ActionChip>
           )}
           {user.role !== "customer" && (
-            <ActionChip disabled={loading} onClick={() => act("make_customer")}>
+            <ActionChip busy={loading && running === "make_customer"} disabled={loading} onClick={() => act("make_customer")}>
               Set as customer
             </ActionChip>
           )}

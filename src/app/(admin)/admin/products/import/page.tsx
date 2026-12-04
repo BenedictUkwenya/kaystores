@@ -1,9 +1,6 @@
 import { requireAdmin } from "@/lib/auth/roles";
 import { fetchAllVendors } from "@/lib/admin/repository";
-import {
-  ADMIN_NAV,
-  DashboardLayout,
-} from "@/components/dashboard/DashboardLayout";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { AdminProductImportWizard } from "@/components/admin/AdminProductImportWizard";
 
 type Props = {
@@ -17,12 +14,9 @@ export default async function AdminProductImportPage({ searchParams }: Props) {
 
   return (
     <DashboardLayout
-      role="admin"
-      nav={ADMIN_NAV}
-      eyebrow="Catalogue"
+      back={{ href: "/admin/products", label: "Products" }}
       title="Import products"
-      description="Pick a vendor once, set shared defaults, then upload a CSV and images named by SKU."
-      badge="Admin"
+      description="Upload a CSV and images named by SKU."
     >
       <AdminProductImportWizard
         vendors={vendors}

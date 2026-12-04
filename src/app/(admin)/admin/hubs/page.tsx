@@ -1,8 +1,5 @@
 import { requireAdmin } from "@/lib/auth/roles";
-import {
-  ADMIN_NAV,
-  DashboardLayout,
-} from "@/components/dashboard/DashboardLayout";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { AdminShippingHubsManager } from "@/components/admin/AdminShippingHubsManager";
 import { AdminShippingSettingsForm } from "@/components/admin/AdminShippingSettingsForm";
 import { listShippingHubs } from "@/lib/shipping/hubs";
@@ -17,12 +14,8 @@ export default async function AdminHubsPage() {
 
   return (
     <DashboardLayout
-      role="admin"
-      nav={ADMIN_NAV}
-      eyebrow="Operations"
-      title="Shipping"
-      description="Turn Terminal or Kay delivery on/off, then manage hubs for live rates."
-      badge="Admin"
+      title="Hubs & shipping"
+      description="Delivery options and pickup hubs."
     >
       <div className="space-y-10">
         <AdminShippingSettingsForm initial={settings} />

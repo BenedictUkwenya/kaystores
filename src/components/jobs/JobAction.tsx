@@ -1,15 +1,16 @@
 "use client";
+import { useRefresh } from "@/hooks/useRefresh";
 
 import { useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import type { JobKind } from "@/lib/jobs/types";
 
 type Scope = "admin" | "vendor";
 
 export function useJobAction(kind: JobKind, id: string, scope: Scope = "admin") {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
+  const { refresh, refreshing } = useRefresh();
+  const [loadingRequest, setLoading] = useState(false);
+  const loading = loadingRequest || refreshing;
   const [error, setError] = useState<string | null>(null);
 
   async function run(body: Record<string, unknown>): Promise<boolean> {
@@ -23,7 +24,7 @@ export function useJobAction(kind: JobKind, id: string, scope: Scope = "admin") 
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(data.error ?? "That didn't work. Try again.");
-      router.refresh();
+      refresh();
       return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "That didn't work. Try again.");
@@ -76,14 +77,14 @@ export function JobActionButton({
         type="button"
         size={size}
         variant={variant}
-        disabled={loading}
+        loading={loading}
         className={className}
         onClick={() => {
           if (confirm && !window.confirm(confirm)) return;
           void run(body);
         }}
       >
-        {loading ? "Working…" : label}
+        {label}
       </Button>
       <JobActionError message={error} />
     </div>
@@ -162,9 +163,10 @@ export function JobActionPrompt({
         type="submit"
         size="sm"
         variant={variant}
-        disabled={loading || (required && !value.trim())}
+        loading={loading}
+        disabled={required && !value.trim()}
       >
-        {loading ? "Working…" : submitLabel}
+        {submitLabel}
       </Button>
       <JobActionError message={error} />
     </form>

@@ -1,7 +1,7 @@
 "use client";
+import { useRefresh } from "@/hooks/useRefresh";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import type { ConciergeVendorAssignment } from "@/types/concierge";
 import type { Vendor } from "@/types/dashboard";
@@ -17,11 +17,12 @@ export function AdminConciergeDispatch({
   assignments,
   approvedVendors,
 }: Props) {
-  const router = useRouter();
+  const { refresh, refreshing } = useRefresh();
   const [open, setOpen] = useState(false);
   const [sendAll, setSendAll] = useState(true);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [loading, setLoading] = useState(false);
+  const [loadingRequest, setLoading] = useState(false);
+  const loading = loadingRequest || refreshing;
   const [message, setMessage] = useState<string | null>(null);
 
   const assignedIds = new Set(assignments.map((a) => a.vendorId));
@@ -57,7 +58,7 @@ export function AdminConciergeDispatch({
       if (data.skipped > 0) parts.push(`${data.skipped} already assigned`);
       setMessage(parts.join(". ") || "No new vendors to notify.");
       setOpen(false);
-      router.refresh();
+      refresh();
     } catch (err) {
       alert(err instanceof Error ? err.message : "Dispatch failed");
     } finally {

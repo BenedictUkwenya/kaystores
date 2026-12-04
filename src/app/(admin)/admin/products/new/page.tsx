@@ -1,10 +1,7 @@
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/roles";
 import { fetchAllVendors, fetchVendorById } from "@/lib/admin/repository";
-import {
-  ADMIN_NAV,
-  DashboardLayout,
-} from "@/components/dashboard/DashboardLayout";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { AdminProductOwnerPicker } from "@/components/admin/AdminProductOwnerPicker";
 import { VendorProductForm } from "@/components/vendor/VendorProductForm";
 
@@ -20,12 +17,9 @@ export default async function AdminNewProductPage({ searchParams }: Props) {
     const vendors = await fetchAllVendors("approved");
     return (
       <DashboardLayout
-        role="admin"
-        nav={ADMIN_NAV}
-        eyebrow="Catalogue"
-        title="Create a new listing"
-        description="Start by choosing who owns the inventory. This controls fulfilment, earnings, and payout handling."
-        badge="Admin"
+        back={{ href: "/admin/products", label: "Products" }}
+        title="Add a product"
+        description="Who owns this stock?"
       >
         <AdminProductOwnerPicker vendors={vendors} />
       </DashboardLayout>
@@ -35,12 +29,8 @@ export default async function AdminNewProductPage({ searchParams }: Props) {
   if (owner === "kay") {
     return (
       <DashboardLayout
-        role="admin"
-        nav={ADMIN_NAV}
-        eyebrow="Kay inventory"
         title="Add Kay product"
-        description="This is Kay-owned inventory. It will not create a vendor payout."
-        badge="Admin"
+        description="Kay-owned stock. No vendor payout."
       >
         <VendorProductForm
           variant="admin"
@@ -58,12 +48,8 @@ export default async function AdminNewProductPage({ searchParams }: Props) {
 
   return (
     <DashboardLayout
-      role="admin"
-      nav={ADMIN_NAV}
-      eyebrow="Catalogue"
       title="Add one product"
-      description={`Listing for ${vendor.businessName}. For many SKUs, use Import instead.`}
-      badge="Admin"
+      description={`Listing for ${vendor.businessName}. Got lots? Use Import.`}
     >
       <VendorProductForm
         variant="admin"

@@ -5,10 +5,7 @@ import { getVendorWalletSummary } from "@/lib/vendors/repository";
 import { loadVendorJobs } from "@/lib/jobs";
 import type { VendorJobTab } from "@/lib/jobs/types";
 import { VENDOR_TAB_LABELS } from "@/lib/jobs/labels";
-import {
-  DashboardLayout,
-  VENDOR_NAV,
-} from "@/components/dashboard/DashboardLayout";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { VendorJobCard } from "@/components/jobs/JobCard";
 import { IconPlus } from "@/components/ui/Icons";
 
@@ -44,15 +41,12 @@ export default async function VendorJobsPage({ searchParams }: Props) {
 
   return (
     <DashboardLayout
-      role="vendor"
-      nav={VENDOR_NAV}
-      eyebrow={vendor.businessName}
       title={
         counts.todo === 0
           ? "You're all caught up"
           : `${counts.todo} ${counts.todo === 1 ? "job needs" : "jobs need"} you`
       }
-      description="Everything Kay has sent you: gift orders to send to a Kay hub, cake briefs to price and make, and client requests to check stock for."
+      description="Orders, cake briefs and client requests from Kay."
       actions={
         <Link
           href="/vendor/products/new"

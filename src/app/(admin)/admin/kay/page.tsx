@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/auth/roles";
 import { listFeaturedSlots } from "@/lib/ai/featured";
 import { getProducts } from "@/lib/products/queries";
-import { ADMIN_NAV, DashboardLayout } from "@/components/dashboard/DashboardLayout";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { AdminKayFeatured } from "@/components/admin/AdminKayFeatured";
 
 export default async function AdminKayPage() {
@@ -13,12 +13,8 @@ export default async function AdminKayPage() {
 
   return (
     <DashboardLayout
-      role="admin"
-      nav={ADMIN_NAV}
-      eyebrow="Catalogue"
       title="Kay featured"
-      description="A vendor pays to be shown by Kay. Enter the product, the amount, and the dates. Kay only mentions it while those dates are active."
-      badge="Admin"
+      description="Paid placements Kay recommends while their dates are active."
     >
       <AdminKayFeatured
         slots={slots}

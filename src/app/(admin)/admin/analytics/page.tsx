@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/roles";
-import { ADMIN_NAV, DashboardLayout } from "@/components/dashboard/DashboardLayout";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import {
   fetchAnalyticsOverview,
   getPostHogQueryConfig,
@@ -116,12 +116,8 @@ export default async function AdminAnalyticsPage({ searchParams }: Props) {
 
   return (
     <DashboardLayout
-      role="admin"
-      nav={ADMIN_NAV}
-      eyebrow="Insights"
       title="Analytics"
-      description="How shoppers are finding and using Kay Stores. Numbers refresh every few minutes."
-      badge="Admin"
+      description="Updated every few minutes."
     >
       <div className="space-y-6">
         <div className="flex flex-wrap items-center gap-2">

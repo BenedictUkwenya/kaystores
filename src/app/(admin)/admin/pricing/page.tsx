@@ -1,9 +1,6 @@
 import { requireAdmin } from "@/lib/auth/roles";
 import { fetchMarkupTiersAdmin } from "@/lib/admin/pricing";
-import {
-  ADMIN_NAV,
-  DashboardLayout,
-} from "@/components/dashboard/DashboardLayout";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { AdminPricingTiersManager } from "@/components/admin/AdminPricingTiersManager";
 
 export default async function AdminPricingPage() {
@@ -12,12 +9,8 @@ export default async function AdminPricingPage() {
 
   return (
     <DashboardLayout
-      role="admin"
-      nav={ADMIN_NAV}
-      eyebrow="Commerce"
-      title="Pricing"
-      description="Set Kay’s client markup by vendor list-price range — percent and/or flat ₦. Applies to shop and concierge."
-      badge="Admin"
+      title="Kay's margin"
+      description="Markup added to vendor prices, by price range."
     >
       <AdminPricingTiersManager initialTiers={tiers} />
     </DashboardLayout>

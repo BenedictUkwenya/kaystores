@@ -1,5 +1,6 @@
 "use client";
 
+import { ListToolbar } from "@/components/dashboard/ListToolbar";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { FeedbackCategory, FeedbackComment, FeedbackPost, FeedbackStatus } from "@/types/feedback";
@@ -80,7 +81,8 @@ export function FeedbackBoard({
   const [error, setError] = useState("");
   const [category, setCategory] = useState<FeedbackCategory | "all">("all");
   const [status, setStatus] = useState<FeedbackStatus | "all">("all");
-  const [sort, setSort] = useState<"top" | "new">("top");
+  const [sort, setSort] = useState<"top" | "new" | "old">(embedded ? "new" : "top");
+  const [query, setQuery] = useState("");
   const [composing, setComposing] = useState(false);
   const [composeCategory, setComposeCategory] = useState<FeedbackCategory>("idea");
   const [openId, setOpenId] = useState<string | null>(null);
@@ -105,16 +107,19 @@ export function FeedbackBoard({
   }, [userId]);
 
   const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
     const list = posts.filter(
       (post) =>
         (category === "all" || post.category === category) &&
-        (status === "all" || post.status === status),
+        (status === "all" || post.status === status) &&
+        (!q || `${post.title} ${post.body ?? ""} ${post.authorName}`.toLowerCase().includes(q)),
     );
     if (sort === "new") return list;
+    if (sort === "old") return [...list].reverse();
     return [...list].sort(
       (a, b) => b.votes - a.votes || +new Date(b.createdAt) - +new Date(a.createdAt),
     );
-  }, [posts, category, status, sort]);
+  }, [posts, category, status, sort, query]);
 
   const openPost = posts.find((post) => post.id === openId) ?? null;
 
@@ -197,13 +202,45 @@ export function FeedbackBoard({
       )}
 
       {embedded && (
-        <div className="mb-5 flex justify-end">
-          <button type="button" className="kay-fb-primary" onClick={() => openComposer()}>
-            Share feedback
-          </button>
-        </div>
+        <ListToolbar
+          placeholder="Search titles, details or names…"
+          query={query}
+          onQuery={setQuery}
+          tabs={[
+            { value: "all", label: "All", count: posts.length },
+            ...(Object.keys(CATEGORIES) as FeedbackCategory[]).map((key) => ({
+              value: key,
+              label: CATEGORIES[key].plural,
+              count: posts.filter((p) => p.category === key).length,
+            })),
+          ]}
+          tab={category}
+          onTab={(t) => setCategory(t as FeedbackCategory | "all")}
+          sorts={[
+            { value: "new", label: "Newest first" },
+            { value: "old", label: "Oldest first" },
+            { value: "top", label: "Most votes" },
+          ]}
+          sort={sort}
+          onSort={(s) => setSort(s as "top" | "new" | "old")}
+        >
+          <select
+            value={status}
+            onChange={(event) => setStatus(event.target.value as FeedbackStatus | "all")}
+            aria-label="Status"
+            className="h-10 rounded-xl border border-kay-border-light bg-kay-surface-elevated px-3 text-[13px] text-kay-fg outline-none focus:border-kay-gold"
+          >
+            <option value="all">All statuses</option>
+            {(Object.keys(STATUSES) as FeedbackStatus[]).map((key) => (
+              <option key={key} value={key}>
+                {STATUSES[key]}
+              </option>
+            ))}
+          </select>
+        </ListToolbar>
       )}
 
+      {!embedded && (
       <div className="kay-fb-toolbar">
         <div className="kay-fb-chips">
           <button
@@ -243,6 +280,7 @@ export function FeedbackBoard({
           </div>
         </div>
       </div>
+      )}
 
       {error && <p className="kay-fb-error">{error}</p>}
 
