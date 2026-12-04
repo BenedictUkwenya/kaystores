@@ -10,6 +10,7 @@ import { HeaderPortalLink } from "@/components/auth/HeaderPortalLink";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { AfterDarkDiscreetStrip } from "@/components/layout/AfterDarkDiscreetStrip";
 import { Logo } from "@/components/brand/Logo";
+import { ChristmasLights } from "@/components/christmas/ChristmasLights";
 import { useCart } from "@/providers/CartProvider";
 import {
   NAV_DROPDOWN_LINKS,
@@ -95,6 +96,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-kay-border-light/80 bg-kay-bg/95 backdrop-blur-md">
+      <ChristmasLights />
       <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-3 px-4 sm:h-[60px] sm:gap-4 sm:px-6 lg:px-10 xl:px-14">
         <Logo size="md" className="shrink-0" />
 

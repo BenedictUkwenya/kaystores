@@ -598,6 +598,44 @@ export async function getTableProducts(
   });
 }
 
+/** Live products in the order of `ids`. Missing or unpublished ids are skipped. */
+export async function getProductsByIds(ids: string[]): Promise<Product[]> {
+  const unique = [...new Set(ids.filter(Boolean))];
+  if (unique.length === 0) return [];
+
+  const { isConfigured } = getSupabaseConfig();
+  if (!isConfigured) {
+    return applyClientMarkupToProducts(
+      unique
+        .map((id) => FALLBACK_PRODUCTS.find((p) => p.id === id))
+        .filter((p): p is Product => p != null),
+    );
+  }
+
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .in("id", unique)
+      .eq("status", "live");
+    if (error) {
+      console.error("getProductsByIds:", error.message);
+      return [];
+    }
+    const tiers = await getMarkupTiers();
+    const byId = new Map(
+      (data ?? []).map((row) => [
+        String(row.id),
+        applyClientMarkupToProduct(mapProductRow(row), tiers),
+      ]),
+    );
+    return unique.map((id) => byId.get(id)).filter((p): p is Product => p != null);
+  } catch {
+    return [];
+  }
+}
+
 export async function getProductsBySlugs(slugs: string[]): Promise<Product[]> {
   if (slugs.length === 0) return [];
 

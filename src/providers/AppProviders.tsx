@@ -10,6 +10,11 @@ import { CartShell } from "@/components/cart/CartShell";
 import { LaunchCountdown } from "@/components/launch/LaunchCountdown";
 import { KayChat } from "@/components/kay/KayChat";
 import { PostHogProvider } from "@/providers/PostHogProvider";
+import { SeasonProvider } from "@/components/christmas/SeasonProvider";
+import { Snowfall } from "@/components/christmas/Snowfall";
+import { ChristmasIntro } from "@/components/christmas/ChristmasIntro";
+import { ChristmasBar } from "@/components/christmas/ChristmasBar";
+import { SnowToggle } from "@/components/christmas/SnowToggle";
 
 function BrandUIChrome({ children }: { children: React.ReactNode }) {
   const { isBusy } = useBrandUI();
@@ -17,8 +22,12 @@ function BrandUIChrome({ children }: { children: React.ReactNode }) {
     <>
       <KaySplashScreen />
       <KayLoadingOverlay show={isBusy} />
+      <ChristmasIntro />
       <LaunchCountdown />
+      <ChristmasBar />
       {children}
+      <Snowfall />
+      <SnowToggle />
     </>
   );
 }
@@ -34,11 +43,13 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       <CartProvider>
         <CompareProvider>
           <BrandUIProvider>
-            <BrandUIChrome>
-              {children}
-              <CartShell />
-              <KayChat />
-            </BrandUIChrome>
+            <SeasonProvider>
+              <BrandUIChrome>
+                {children}
+                <CartShell />
+                <KayChat />
+              </BrandUIChrome>
+            </SeasonProvider>
           </BrandUIProvider>
         </CompareProvider>
       </CartProvider>

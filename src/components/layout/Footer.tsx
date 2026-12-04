@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { NewsletterForm } from "@/components/layout/NewsletterForm";
+import { ChristmasFooterNote } from "@/components/christmas/ChristmasFooterNote";
 import { FOOTER_SHOP_LINKS } from "@/lib/data/home";
 import {
   FOOTER_ABOUT_LINKS,
@@ -25,6 +26,7 @@ export function Footer() {
 
   return (
     <footer className="border-t border-kay-border bg-kay-bg">
+      <ChristmasFooterNote />
       <div className="mx-auto max-w-[1280px] px-4 py-12 lg:px-10 lg:py-16">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-8">
           <div className="lg:col-span-1">
