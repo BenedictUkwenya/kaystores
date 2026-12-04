@@ -3,14 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSeason } from "@/components/christmas/SeasonProvider";
-import {
-  christmasYear,
-  countdownParts,
-  countdownTarget,
-  cutoffStillOpen,
-  formatCutoff,
-  lagosParts,
-} from "@/lib/season";
+import { christmasYear, cutoffStillOpen, formatCutoff } from "@/lib/season";
 
 const DISMISS_KEY = "kay:xmas-bar-dismissed";
 
@@ -44,37 +37,28 @@ export function ChristmasBar() {
 
   if (!active || dismissed) return null;
 
-  const target = countdownTarget();
-  const days = target ? countdownParts(target.at).days : 0;
   const year = christmasYear();
   const cutoff = config.deliveryCutoff;
 
   let message: React.ReactNode;
   let href = "/gifts";
   if (phase === "advent") {
-    // Same number as the flip clock on the home page.
-    const daysText =
-      lagosParts().day === 24
-        ? "It's Christmas Eve"
-        : days < 1
-          ? "Almost Christmas"
-          : `${days} ${days === 1 ? "day" : "days"} to Christmas`;
     message =
       cutoff && cutoffStillOpen(cutoff) ? (
         <>
-          <strong>{daysText}</strong>
+          <strong>Christmas delivery</strong>
           <span className="kay-xmas-bar-sep" aria-hidden>
             ·
           </span>
-          Order by {formatCutoff(cutoff)} for delivery before Christmas
+          Order by {formatCutoff(cutoff)} to have it there before the 25th
         </>
       ) : (
         <>
-          <strong>{daysText}</strong>
+          <strong>Running late?</strong>
           <span className="kay-xmas-bar-sep" aria-hidden>
             ·
           </span>
-          Running late? Kay&rsquo;s Kitchen bakes to order
+          Kay&rsquo;s Kitchen bakes to order
         </>
       );
     if (!(cutoff && cutoffStillOpen(cutoff))) href = "/table";
@@ -83,9 +67,7 @@ export function ChristmasBar() {
   } else if (phase === "countdown") {
     message = (
       <>
-        <strong>
-          {days < 1 ? "Hours" : `${days} ${days === 1 ? "day" : "days"}`} to {year + 1}
-        </strong>
+        <strong>Hello, {year + 1}</strong>
         <span className="kay-xmas-bar-sep" aria-hidden>
           ·
         </span>
