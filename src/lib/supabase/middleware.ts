@@ -6,6 +6,40 @@ import {
 } from "@/lib/after-dark/age-gate";
 import { getSupabaseConfig } from "@/lib/supabase/env";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import {
+  CONFIRM_LOGIN_PATH,
+  FRESH_EMAIL_PROOF,
+  SEEN_COOKIE,
+  SEEN_REFRESH,
+  SESSION_POLICY,
+  STAMP_COOKIE_OPTIONS,
+  TRUST_COOKIE,
+  nowSeconds,
+  readStamp,
+  sessionClaims,
+  signStamp,
+} from "@/lib/auth/session-policy";
+
+/** API routes that work without a verified device (public, auth or machine-to-machine). */
+const API_OPEN_WITHOUT_VERIFY = [
+  "/api/auth/",
+  "/api/webhooks",
+  "/api/cron",
+  "/api/season",
+  "/api/products",
+  "/api/maps",
+  "/api/shipping",
+  "/api/launch",
+  "/api/after-dark",
+  "/api/reveal",
+  "/api/handover",
+  "/api/ai",
+];
+
+function withCookies(target: NextResponse, source: NextResponse) {
+  for (const cookie of source.cookies.getAll()) target.cookies.set(cookie);
+  return target;
+}
 
 function pruneStaleAuthCookies(
   request: NextRequest,
@@ -127,6 +161,82 @@ export async function updateSession(request: NextRequest) {
       !isSupportPage
     ) {
       return NextResponse.redirect(new URL("/account-suspended", request.url));
+    }
+
+    // --- Session expiry and email verification -------------------------
+    const isApi = pathname.startsWith("/api/");
+    const isConfirmPage = pathname === CONFIRM_LOGIN_PATH;
+    const policy = SESSION_POLICY[role ?? "customer"];
+    const now = nowSeconds();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    const { authAt, emailProofAt } = sessionClaims(session?.access_token);
+    const seen = await readStamp(request.cookies.get(SEEN_COOKIE)?.value);
+    const lastSeen = seen?.userId === user.id ? seen.at : null;
+
+    const endReason =
+      authAt && now - authAt > policy.maxSession
+        ? "expired"
+        : lastSeen && now - lastSeen > policy.idle
+          ? "idle"
+          : null;
+
+    if (endReason) {
+      await supabase.auth.signOut({ scope: "local" });
+      let ended: NextResponse;
+      if (isApi) {
+        ended = NextResponse.json(
+          { error: "Your session has ended. Please sign in again.", reason: endReason },
+          { status: 401 },
+        );
+      } else {
+        const login = new URL("/login", request.url);
+        login.searchParams.set("reason", endReason);
+        login.searchParams.set("next", pathname + request.nextUrl.search);
+        ended = NextResponse.redirect(login);
+      }
+      withCookies(ended, supabaseResponse);
+      ended.cookies.delete(SEEN_COOKIE);
+      return ended;
+    }
+
+    if (!lastSeen || now - lastSeen > SEEN_REFRESH) {
+      supabaseResponse.cookies.set(SEEN_COOKIE, await signStamp(user.id, now), {
+        ...STAMP_COOKIE_OPTIONS,
+        maxAge: 60 * 24 * 60 * 60,
+      });
+    }
+
+    const trust = await readStamp(request.cookies.get(TRUST_COOKIE)?.value);
+    let trusted = trust?.userId === user.id && now - trust.at < policy.trust;
+    if (!trusted && emailProofAt && now - emailProofAt < FRESH_EMAIL_PROOF) {
+      // They just signed in with an emailed code (sign-up, reset, or the confirm step).
+      supabaseResponse.cookies.set(TRUST_COOKIE, await signStamp(user.id, emailProofAt), {
+        ...STAMP_COOKIE_OPTIONS,
+        maxAge: policy.trust,
+      });
+      trusted = true;
+    }
+
+    const openApi = isApi && API_OPEN_WITHOUT_VERIFY.some((p) => pathname.startsWith(p));
+    if (!trusted && !isConfirmPage && !isSuspendedPage && !openApi) {
+      if (isApi) {
+        return NextResponse.json(
+          { error: "Enter the code we emailed you to continue.", reason: "verify" },
+          { status: 401 },
+        );
+      }
+      const confirm = new URL(CONFIRM_LOGIN_PATH, request.url);
+      confirm.searchParams.set("next", pathname + request.nextUrl.search);
+      return withCookies(NextResponse.redirect(confirm), supabaseResponse);
+    }
+
+    if (trusted && isConfirmPage) {
+      const next = request.nextUrl.searchParams.get("next");
+      const target =
+        next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/";
+      return withCookies(NextResponse.redirect(new URL(target, request.url)), supabaseResponse);
     }
 
     if (isAdminRoute && role !== "admin") {

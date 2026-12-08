@@ -1,8 +1,11 @@
+import { clientIp, rateLimitAll, tooManyRequests } from "@/lib/rate-limit";
 import { NextResponse } from "next/server";
 import { replyToKay } from "@/lib/ai/suggest";
 import type { ChatTurn } from "@/lib/ai/concierge-reply";
 
 export async function POST(request: Request) {
+  const limited = await rateLimitAll([[`ai:ip:${clientIp(request)}`, 40, 600]]);
+  if (!limited.ok) return tooManyRequests(limited.retryAfter, "messages to Kay");
   try {
     const body = (await request.json()) as {
       query?: string;

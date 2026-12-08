@@ -1,8 +1,11 @@
+import { clientIp, rateLimitAll, tooManyRequests } from "@/lib/rate-limit";
 import { NextResponse } from "next/server";
 import { sendKayEmail } from "@/lib/email/send";
 import { getSiteUrl } from "@/lib/site";
 
 export async function POST(request: Request) {
+  const limited = await rateLimitAll([[`contact:ip:${clientIp(request)}`, 5, 600]]);
+  if (!limited.ok) return tooManyRequests(limited.retryAfter, "messages");
   try {
     const body = (await request.json()) as Record<string, string>;
     const email = body.email?.trim();

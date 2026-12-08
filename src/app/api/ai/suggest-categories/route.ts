@@ -1,3 +1,4 @@
+import { clientIp, rateLimitAll, tooManyRequests } from "@/lib/rate-limit";
 import { apiErrorResponse, requireVendor } from "@/lib/auth/roles";
 import { suggestProductCategories } from "@/lib/ai/suggest-categories";
 
@@ -15,6 +16,8 @@ function checkRateLimit(vendorId: string): boolean {
 }
 
 export async function POST(request: Request) {
+  const limited = await rateLimitAll([[`ai:ip:${clientIp(request)}`, 40, 600]]);
+  if (!limited.ok) return tooManyRequests(limited.retryAfter, "requests");
   try {
     const { vendor } = await requireVendor();
     if (!checkRateLimit(vendor.id)) {
