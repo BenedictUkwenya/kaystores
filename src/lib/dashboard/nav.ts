@@ -13,7 +13,8 @@ export type DashboardNavIcon =
   | "chart"
   | "package"
   | "bag"
-  | "sparkle";
+  | "sparkle"
+  | "mail";
 
 export type DashboardNavItem = {
   href: string;
@@ -93,6 +94,13 @@ export const ADMIN_NAV: DashboardNavItem[] = [
     keywords: "sellers applications invites boutiques",
   },
   { href: "/admin/users", label: "Users", icon: "users", group: "People", keywords: "customers admins accounts roles" },
+  {
+    href: "/admin/announcements",
+    label: "Announcements",
+    icon: "mail",
+    group: "People",
+    keywords: "email broadcast newsletter message everyone vendors december prices",
+  },
   {
     href: "/admin/payouts",
     label: "Payouts",

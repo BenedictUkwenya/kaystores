@@ -273,7 +273,8 @@ type Payload =
         | "order_update"
         | "vendor_update"
         | "kitchen_update"
-        | "concierge_update";
+        | "concierge_update"
+        | "announcement";
       appUrl: string;
       /** Direct recipients. */
       to?: string[];
@@ -1067,7 +1068,8 @@ function buildMessage(
     case "order_update":
     case "vendor_update":
     case "kitchen_update":
-    case "concierge_update": {
+    case "concierge_update":
+    case "announcement": {
       const recipients = new Set<string>();
       for (const raw of payload.to ?? []) {
         const email = raw.trim().toLowerCase();
@@ -1092,7 +1094,11 @@ function buildMessage(
         payload.ctaUrl && payload.ctaLabel
           ? ctaButton(payload.ctaUrl, escapeHtml(payload.ctaLabel))
           : "";
-      const html = layout(escapeHtml(payload.title), `${paragraphs}${quote}${cta}`);
+      const why =
+        payload.type === "announcement"
+          ? `<p style="margin-top:24px;color:#8a8a8a;font-size:11px;line-height:1.5">You're getting this because you have an account on Kay Stores. Just reply if you'd rather not get updates like this.</p>`
+          : "";
+      const html = layout(escapeHtml(payload.title), `${paragraphs}${quote}${cta}${why}`);
       return {
         to: [...recipients],
         subject: payload.subject,
@@ -1126,6 +1132,7 @@ const SELF_ESCAPING = new Set([
   "vendor_update",
   "kitchen_update",
   "concierge_update",
+  "announcement",
 ]);
 
 /** Keys that are addresses/identifiers, never rendered as user prose. */

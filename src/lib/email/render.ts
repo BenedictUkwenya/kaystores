@@ -297,7 +297,8 @@ type Payload =
         | "order_update"
         | "vendor_update"
         | "kitchen_update"
-        | "concierge_update";
+        | "concierge_update"
+        | "announcement";
       appUrl: string;
       /** Direct recipients. */
       to?: string[];
@@ -1101,7 +1102,8 @@ function buildMessage(
     case "order_update":
     case "vendor_update":
     case "kitchen_update":
-    case "concierge_update": {
+    case "concierge_update":
+    case "announcement": {
       const recipients = new Set<string>();
       for (const raw of payload.to ?? []) {
         const email = raw.trim().toLowerCase();
@@ -1126,7 +1128,11 @@ function buildMessage(
         payload.ctaUrl && payload.ctaLabel
           ? ctaButton(payload.ctaUrl, escapeHtml(payload.ctaLabel))
           : "";
-      const html = layout(escapeHtml(payload.title), `${paragraphs}${quote}${cta}`);
+      const why =
+        payload.type === "announcement"
+          ? `<p style="margin-top:24px;color:#8a8a8a;font-size:11px;line-height:1.5">You're getting this because you have an account on Kay Stores. Just reply if you'd rather not get updates like this.</p>`
+          : "";
+      const html = layout(escapeHtml(payload.title), `${paragraphs}${quote}${cta}${why}`);
       return {
         to: [...recipients],
         subject: payload.subject,
@@ -1160,6 +1166,7 @@ const SELF_ESCAPING = new Set([
   "vendor_update",
   "kitchen_update",
   "concierge_update",
+  "announcement",
 ]);
 
 /** Keys that are addresses/identifiers, never rendered as user prose. */
@@ -1386,3 +1393,65 @@ export async function deliverKayEmail(raw: Payload): Promise<DeliverResult> {
   }
 }
 
+
+/** The exact HTML a payload would send, for previews. Null if it would not send. */
+export function renderKayEmailHtml(raw: Payload): string | null {
+  const payload = SELF_ESCAPING.has(raw.type) ? raw : escapeDeep(raw);
+  const message = buildMessage(payload);
+  return message && !Array.isArray(message) ? message.html : null;
+}
+
+export type BatchDeliverResult = { sent: number; failed: number; errors: string[] };
+
+/**
+ * Send many single-recipient emails through Resend's batch endpoint
+ * (100 per request), so nobody sees anyone else's address.
+ */
+export async function deliverKayEmailBatch(raws: Payload[]): Promise<BatchDeliverResult> {
+  const apiKey = envGet("RESEND_API_KEY");
+  const from = envGet("RESEND_FROM_EMAIL") ?? "Kay Stores <hello@shoponkay.com>";
+  const out: BatchDeliverResult = { sent: 0, failed: 0, errors: [] };
+  if (!apiKey) {
+    out.failed = raws.length;
+    out.errors.push("RESEND_API_KEY is not configured.");
+    return out;
+  }
+
+  const messages = raws
+    .map((raw) => buildMessage(SELF_ESCAPING.has(raw.type) ? raw : escapeDeep(raw)))
+    .filter((m): m is NonNullable<ReturnType<typeof buildMessage>> => Boolean(m));
+  out.failed += raws.length - messages.length;
+
+  for (let i = 0; i < messages.length; i += 100) {
+    const chunk = messages.slice(i, i + 100);
+    const body = chunk.map((m) => ({
+      from,
+      to: m.to,
+      subject: decodeEntities(m.subject),
+      html: m.html,
+      text: decodeEntities(m.text),
+      ...(m.replyTo ? { reply_to: m.replyTo } : {}),
+      ...(m.tags?.length ? { tags: m.tags } : {}),
+    }));
+    try {
+      const res = await fetch("https://api.resend.com/emails/batch", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = (await res.json().catch(() => ({}))) as { message?: string };
+      if (!res.ok) {
+        out.failed += chunk.length;
+        out.errors.push(data?.message ?? `Resend error ${res.status}`);
+      } else {
+        out.sent += chunk.length;
+      }
+    } catch (err) {
+      out.failed += chunk.length;
+      out.errors.push(err instanceof Error ? err.message : "Network error");
+    }
+    // Stay well under Resend's default rate limit between batches.
+    if (i + 100 < messages.length) await new Promise((r) => setTimeout(r, 700));
+  }
+  return out;
+}

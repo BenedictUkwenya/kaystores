@@ -207,7 +207,8 @@ export type NoticeEmailType =
   | "order_update"
   | "vendor_update"
   | "kitchen_update"
-  | "concierge_update";
+  | "concierge_update"
+  | "announcement";
 
 /** Generic branded notice — recipients, copy, optional quoted text and CTA. */
 export type NoticeEmailPayload = {

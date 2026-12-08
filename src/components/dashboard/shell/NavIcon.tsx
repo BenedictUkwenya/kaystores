@@ -6,6 +6,7 @@ import {
   IconConcierge,
   IconHome,
   IconImport,
+  IconMail,
   IconOrders,
   IconPackage,
   IconPercent,
@@ -34,6 +35,7 @@ const NAV_ICONS: Record<DashboardNavIcon, ComponentType<{ className?: string }>>
   package: IconPackage,
   bag: IconBag,
   sparkle: IconSparkle,
+  mail: IconMail,
 };
 
 export function NavIcon({ name, className = "h-[18px] w-[18px]" }: { name?: DashboardNavIcon; className?: string }) {
