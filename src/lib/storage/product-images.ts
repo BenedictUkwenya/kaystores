@@ -36,10 +36,65 @@ export function validateProductImageFile(file: File): string | null {
   return null;
 }
 
+/** Longest side, in pixels, that product photos are stored at. */
+const MAX_IMAGE_EDGE = 1600;
+/** Photos above this size are re-encoded even if they're small enough in pixels. */
+const REENCODE_ABOVE_BYTES = 700 * 1024;
+
+/**
+ * Scale big phone photos down before uploading, so the shop serves light files
+ * (images are not resized by the server). GIFs are left alone to keep animation.
+ * If anything goes wrong, the original file is used.
+ */
+export async function shrinkImageFile(file: File): Promise<File> {
+  if (file.type === "image/gif" || typeof createImageBitmap !== "function") return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.size <= REENCODE_ABOVE_BYTES) {
+      bitmap.close();
+      return file;
+    }
+    const width = Math.round(bitmap.width * scale);
+    const height = Math.round(bitmap.height * scale);
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      bitmap.close();
+      return file;
+    }
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    bitmap.close();
+
+    const toBlob = (type: string, quality: number) =>
+      new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
+    // WebP keeps transparency; browsers that can't write it fall back to JPEG.
+    let blob = await toBlob("image/webp", 0.85);
+    let ext = "webp";
+    if (!blob || blob.type !== "image/webp") {
+      ctx.globalCompositeOperation = "destination-over";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+      blob = await toBlob("image/jpeg", 0.85);
+      ext = "jpg";
+    }
+    if (!blob || blob.size >= file.size) return file;
+    const base = file.name.replace(/\.[^.]+$/, "") || "photo";
+    return new File([blob], `${base}.${ext}`, { type: blob.type });
+  } catch {
+    return file;
+  }
+}
+
 export async function uploadProductImage(
   vendorId: string,
-  file: File,
+  original: File,
 ): Promise<string> {
+  if (!ALLOWED_TYPES.has(original.type)) throw new Error("Use JPG, PNG, WebP, or GIF.");
+  // Phone photos are often over 5 MB; shrink first, then check the size.
+  const file = await shrinkImageFile(original);
   const validationError = validateProductImageFile(file);
   if (validationError) throw new Error(validationError);
 

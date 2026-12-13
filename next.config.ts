@@ -24,6 +24,11 @@ const nextConfig: NextConfig = {
   },
   skipTrailingSlashRedirect: true,
   images: {
+    // Serve images straight from storage. Vercel's optimizer has a monthly
+    // quota on this plan and returns 402 once it's used up, which breaks every
+    // image it hasn't cached. Uploads are shrunk in the browser instead
+    // (see lib/storage/product-images.ts).
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",
