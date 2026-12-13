@@ -41,7 +41,7 @@ export const BROADCAST_TEMPLATES: { id: string; label: string; draft: BroadcastD
       body: [
         "Hi {name},",
         "It's officially December, the season for showing the people you love just how much they mean to you. Mum, your partner, your best friend, the team that carried you all year: we're here to help you gift every one of them in the best way possible.",
-        "Choose from gifts we've hand-picked for the season, add a personal note, and we'll take care of the rest. You can keep it anonymous, or have it arrive right on the day.",
+        "Choose from gifts we've hand-picked for the season, add a personal note, and we'll take care of the rest. You can keep it anonymous, or have us tell them about it right on the day.",
         "Not sure what to get? Tell our concierge who it's for and we'll find something they'll love.",
         "Let's make this December one they'll remember.",
       ].join("\n\n"),

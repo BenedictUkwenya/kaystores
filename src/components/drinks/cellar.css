@@ -1,0 +1,386 @@
+/* Kay Cellar — the drinks section. Always candlelit-dark, whatever the site theme. */
+
+.cellar {
+  --cellar-bg: #120c08;
+  --cellar-bg-2: #1a120c;
+  --cellar-panel: #20160f;
+  --cellar-ink: #f4ead9;
+  --cellar-muted: #c3b19a;
+  --cellar-subtle: #8f7d68;
+  --cellar-gold: #d4ae6e;
+  --cellar-gold-soft: #e9cf9c;
+  --cellar-amber: #c8792c;
+  --cellar-line: rgba(212, 174, 110, 0.18);
+  --cellar-line-strong: rgba(212, 174, 110, 0.38);
+
+  /* Kay components inside the cellar (cart buttons, etc.) pick these up. */
+  --kay-accent: var(--cellar-gold);
+  --kay-accent-fg: #160e08;
+  --kay-gold: var(--cellar-gold);
+
+  background: var(--cellar-bg);
+  color: var(--cellar-ink);
+  isolation: isolate;
+}
+
+/* ---------- Hero ---------- */
+
+.cellar-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 55% 60% at 72% 45%, rgba(200, 121, 44, 0.28), transparent 65%),
+    radial-gradient(ellipse 40% 45% at 15% 85%, rgba(212, 174, 110, 0.1), transparent 60%),
+    linear-gradient(180deg, #0d0805 0%, var(--cellar-bg) 55%, var(--cellar-bg-2) 100%);
+}
+
+/* Faint racking lines, like the end of a wine rack in the dark. */
+.cellar-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(212, 174, 110, 0.05) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(0deg, rgba(212, 174, 110, 0.035) 0 1px, transparent 1px 64px);
+  mask-image: radial-gradient(ellipse 70% 70% at 70% 45%, #000 0%, transparent 75%);
+  pointer-events: none;
+}
+
+/* Soft grain so the dark doesn't band. */
+.cellar-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.6'/></svg>");
+  pointer-events: none;
+}
+
+.cellar-title {
+  font-family: var(--font-serif, Georgia, serif);
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+}
+
+.cellar-title em {
+  font-style: italic;
+  background: linear-gradient(100deg, var(--cellar-gold-soft) 0%, var(--cellar-gold) 45%, var(--cellar-amber) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.06em;
+}
+
+.cellar-rise {
+  animation: cellar-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes cellar-rise {
+  from { opacity: 0; transform: translateY(18px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* ---------- Arched alcoves ---------- */
+
+.cellar-arches {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(10px, 2vw, 22px);
+}
+
+.cellar-arch {
+  position: relative;
+  overflow: hidden;
+  border-radius: 999px 999px 22px 22px;
+  border: 1px solid var(--cellar-line-strong);
+  background: var(--cellar-panel);
+  box-shadow:
+    0 30px 60px -20px rgba(0, 0, 0, 0.8),
+    0 0 0 6px rgba(212, 174, 110, 0.05),
+    inset 0 0 0 1px rgba(255, 240, 210, 0.06);
+  animation: cellar-arch-in 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+  transform-origin: bottom center;
+}
+
+@keyframes cellar-arch-in {
+  from { opacity: 0; transform: translateY(40px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+.cellar-arch img {
+  transition: transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.cellar-arch:hover img {
+  transform: scale(1.05);
+}
+
+/* Candlelight vignette: lets the busy photo backgrounds melt into the dark. */
+.cellar-arch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 45%, transparent 35%, rgba(18, 12, 8, 0.65) 100%),
+    linear-gradient(180deg, rgba(18, 12, 8, 0.35) 0%, transparent 25%, transparent 55%, rgba(18, 12, 8, 0.92) 100%);
+  pointer-events: none;
+}
+
+/* A slow sweep of light across the glass. */
+.cellar-arch::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -60%;
+  width: 45%;
+  z-index: 2;
+  background: linear-gradient(100deg, transparent, rgba(255, 228, 180, 0.16), transparent);
+  transform: skewX(-12deg);
+  animation: cellar-sweep 7s ease-in-out infinite;
+  animation-delay: calc(var(--d, 0ms) + 1.6s);
+  pointer-events: none;
+}
+
+@keyframes cellar-sweep {
+  0%, 55% { left: -60%; }
+  85%, 100% { left: 130%; }
+}
+
+.cellar-arch-label {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 3;
+  padding: 0 12px 14px;
+  text-align: center;
+}
+
+/* Champagne bubbles inside an arch. */
+.cellar-bubbles {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cellar-bubbles span {
+  position: absolute;
+  bottom: -10px;
+  width: var(--s, 4px);
+  height: var(--s, 4px);
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, rgba(255, 246, 225, 0.95), rgba(233, 207, 156, 0.35) 60%, transparent 70%);
+  animation: cellar-bubble var(--t, 5s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  left: var(--x, 50%);
+}
+
+@keyframes cellar-bubble {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 0.9; }
+  50% { transform: translate(6px, -45vh); }
+  100% { transform: translate(-4px, -90vh); opacity: 0; }
+}
+
+/* Floating embers in the room. */
+.cellar-motes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cellar-motes span {
+  position: absolute;
+  bottom: -12px;
+  left: var(--x);
+  width: var(--s, 3px);
+  height: var(--s, 3px);
+  border-radius: 999px;
+  background: var(--cellar-gold-soft);
+  box-shadow: 0 0 10px 2px rgba(232, 160, 80, 0.55);
+  opacity: 0;
+  animation: cellar-mote var(--t, 14s) ease-in infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes cellar-mote {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 0.7; }
+  70% { opacity: 0.35; }
+  100% { transform: translate(var(--drift, 30px), -110vh); opacity: 0; }
+}
+
+/* Gold hairline divider with a diamond in the middle. */
+.cellar-rule {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--cellar-gold);
+}
+
+.cellar-rule::before,
+.cellar-rule::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, var(--cellar-line-strong), transparent);
+}
+
+/* ---------- Buttons ---------- */
+
+.cellar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0 30px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #160e08;
+  background: linear-gradient(180deg, var(--cellar-gold-soft), var(--cellar-gold));
+  box-shadow: 0 10px 30px -10px rgba(212, 174, 110, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.cellar-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow: 0 16px 40px -12px rgba(212, 174, 110, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.cellar-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--cellar-ink);
+  border: 1px solid var(--cellar-line-strong);
+  background: rgba(255, 240, 210, 0.03);
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.cellar-btn-ghost:hover {
+  border-color: var(--cellar-gold);
+  background: rgba(212, 174, 110, 0.08);
+}
+
+/* ---------- Shelves (shop by spirit) ---------- */
+
+.cellar-shelf-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 999px 999px 18px 18px;
+  border: 1px solid var(--cellar-line);
+  background: var(--cellar-panel);
+  transition: border-color 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.cellar-shelf-card:hover,
+.cellar-shelf-card[data-active="true"] {
+  border-color: var(--cellar-gold);
+  transform: translateY(-4px);
+  box-shadow: 0 24px 50px -24px rgba(232, 160, 80, 0.55);
+}
+
+.cellar-shelf-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(18, 12, 8, 0.15) 0%, rgba(18, 12, 8, 0.35) 45%, rgba(18, 12, 8, 0.95) 100%);
+}
+
+/* ---------- Bottle cards ---------- */
+
+.cellar-card-image {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--cellar-line);
+  background: var(--cellar-panel);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+.cellar-card:hover .cellar-card-image {
+  border-color: var(--cellar-line-strong);
+  transform: translateY(-3px);
+  box-shadow: 0 28px 50px -28px rgba(232, 160, 80, 0.6);
+}
+
+.cellar-card-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 60%, rgba(18, 12, 8, 0.55) 100%);
+  pointer-events: none;
+}
+
+.cellar-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--cellar-muted);
+  border: 1px solid var(--cellar-line);
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  white-space: nowrap;
+}
+
+.cellar-chip:hover {
+  color: var(--cellar-ink);
+  border-color: var(--cellar-line-strong);
+}
+
+.cellar-chip[data-active="true"] {
+  color: #160e08;
+  background: var(--cellar-gold);
+  border-color: var(--cellar-gold);
+}
+
+.cellar-select {
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--cellar-line-strong);
+  background: transparent;
+  color: var(--cellar-ink);
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.cellar-select option {
+  background: var(--cellar-bg-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cellar-rise,
+  .cellar-arch,
+  .cellar-arch::after,
+  .cellar-bubbles span,
+  .cellar-motes span {
+    animation: none !important;
+  }
+  .cellar-bubbles,
+  .cellar-motes {
+    display: none;
+  }
+}

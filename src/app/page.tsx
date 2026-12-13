@@ -3,6 +3,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { HeroSection } from "@/components/home/HeroSection";
 import { KitchenEntry } from "@/components/home/KitchenEntry";
+import { DrinksEntry } from "@/components/home/DrinksEntry";
 import { AIConciergeSection } from "@/components/home/AIConciergeSection";
 import { ShopBySection } from "@/components/home/ShopBySection";
 import { CuratedSection } from "@/components/home/CuratedSection";
@@ -65,8 +66,9 @@ export default async function Home() {
           <HeroSection />
         )}
         <section className="bg-kay-bg px-4 pb-2 lg:px-10">
-          <div className="mx-auto max-w-[1280px]">
+          <div className="mx-auto grid max-w-[1280px] gap-3 sm:grid-cols-2">
             <KitchenEntry />
+            <DrinksEntry />
           </div>
         </section>
         <LaunchCountdownHero />

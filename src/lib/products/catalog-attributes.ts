@@ -19,6 +19,16 @@ export const PRODUCT_TYPES = [
   "Chocolate",
   "Hamper",
   "Treat",
+  "Whisky",
+  "Cognac",
+  "Champagne",
+  "Wine",
+  "Vodka",
+  "Gin",
+  "Tequila",
+  "Rum",
+  "Liqueur",
+  "Non-alcoholic",
   "Other",
 ] as const;
 
@@ -30,6 +40,7 @@ export const MASTER_CATEGORIES = [
   "Bag",
   "Beauty",
   "Edible",
+  "Drinks",
   "Other",
 ] as const;
 
@@ -85,6 +96,19 @@ export const TYPES_BY_MASTER: Record<string, readonly string[]> = {
   Bag: ["Bag", "Wallet", "Other"],
   Beauty: ["Perfume", "Other"],
   Edible: ["Cake", "Chocolate", "Hamper", "Treat", "Other"],
+  Drinks: [
+    "Whisky",
+    "Cognac",
+    "Champagne",
+    "Wine",
+    "Vodka",
+    "Gin",
+    "Tequila",
+    "Rum",
+    "Liqueur",
+    "Non-alcoholic",
+    "Other",
+  ],
   Other: PRODUCT_TYPES,
 };
 
@@ -124,6 +148,16 @@ export const SPECS_BY_MASTER: Record<string, SpecField[]> = {
     {
       key: "Material",
       options: ["Leather", "Stainless Steel", "Gold Plated", "Titanium", "Rubber"],
+    },
+  ],
+  Drinks: [
+    {
+      key: "Bottle size",
+      options: ["20cl", "35cl", "50cl", "70cl", "75cl", "1L", "1.5L", "Gift set"],
+    },
+    {
+      key: "Age statement",
+      options: ["No age statement", "12 years", "15 years", "18 years", "21 years", "25+ years"],
     },
   ],
   Edible: [

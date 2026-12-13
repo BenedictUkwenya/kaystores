@@ -677,3 +677,15 @@ export async function getProductsBySlugs(slugs: string[]): Promise<Product[]> {
     return [];
   }
 }
+
+/** Every live drink (any product whose type is a drink type), for /drinks. */
+export async function getDrinkProducts(): Promise<Product[]> {
+  const { DRINK_TYPES } = await import("@/lib/drinks/catalog");
+  const { products } = await getProducts({
+    page: 1,
+    pageSize: 500,
+    sort: "price-desc",
+    filters: { productTypes: [...DRINK_TYPES] },
+  });
+  return products;
+}

@@ -7,6 +7,7 @@ import { ProductGrid } from "@/components/shop/ProductGrid";
 import { Pagination } from "@/components/shop/Pagination";
 import { GiftsFeedbackNotice } from "@/components/feedback/GiftsFeedbackNotice";
 import { KitchenEntry } from "@/components/home/KitchenEntry";
+import { DrinksEntry } from "@/components/home/DrinksEntry";
 
 type CatalogPageProps = {
   config: CollectionConfig;
@@ -96,7 +97,10 @@ export async function CatalogPage({
 
       {basePath === "/gifts" && (
         <>
-          <KitchenEntry className="mt-4" />
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <KitchenEntry />
+            <DrinksEntry />
+          </div>
           <GiftsFeedbackNotice />
         </>
       )}

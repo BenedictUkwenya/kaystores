@@ -199,6 +199,7 @@ export const NAV_DROPDOWN_LINKS = {
 
 export const NAV_STATIC_LINKS = {
   "Kay's Kitchen": "/table",
+  Drinks: "/drinks",
   "Luxury Collection": COLLECTIONS[0].href,
   "Corporate Gifting": COLLECTIONS[1].href,
 } as const;

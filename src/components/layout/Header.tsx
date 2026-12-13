@@ -26,6 +26,12 @@ const NAV_ITEMS = [
     priority: 1,
   },
   {
+    label: "Drinks" as const,
+    short: "Drinks",
+    hasDropdown: false,
+    priority: 1,
+  },
+  {
     label: "By Occasion" as const,
     short: "Occasion",
     hasDropdown: true,
@@ -176,7 +182,7 @@ export function Header() {
               );
             }
 
-            const kitchen = link.label === "Kay's Kitchen";
+            const kitchen = link.label === "Kay's Kitchen" || link.label === "Drinks";
             return (
               <Link
                 key={link.label}
@@ -315,21 +321,23 @@ export function Header() {
 
           <HeaderFeedbackLink className="mb-4 sm:hidden" onNavigate={() => setMenuOpen(false)} />
 
-          <Link
-            href="/table"
-            onClick={() => setMenuOpen(false)}
-            className="mb-4 block border-b border-kay-border-light pb-4"
-          >
-            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-kay-gold">
-              Kay&apos;s Kitchen
-            </span>
-            <span className="mt-1 block text-[15px] text-kay-fg">
-              Cakes and celebration food
-            </span>
-          </Link>
+          <div className="mb-4 grid grid-cols-2 gap-3 border-b border-kay-border-light pb-4">
+            <Link href="/table" onClick={() => setMenuOpen(false)} className="block">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-kay-gold">
+                Kay&apos;s Kitchen
+              </span>
+              <span className="mt-1 block text-[15px] text-kay-fg">Cakes &amp; treats</span>
+            </Link>
+            <Link href="/drinks" onClick={() => setMenuOpen(false)} className="block">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-kay-gold">
+                Kay Cellar
+              </span>
+              <span className="mt-1 block text-[15px] text-kay-fg">Whisky, cognac &amp; more</span>
+            </Link>
+          </div>
 
           <ul className="space-y-4">
-            {NAV_ITEMS.filter((link) => link.label !== "Kay's Kitchen").map((link) => {
+            {NAV_ITEMS.filter((link) => link.label !== "Kay's Kitchen" && link.label !== "Drinks").map((link) => {
               const dropdown =
                 NAV_DROPDOWN_LINKS[
                   link.label as keyof typeof NAV_DROPDOWN_LINKS
