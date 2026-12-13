@@ -17,10 +17,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getSupabaseConfig } from "@/lib/supabase/env";
 import { FALLBACK_PRODUCTS } from "@/lib/data/products-fallback";
 import { findSimilarProducts } from "@/lib/ai/similarity";
-import {
-  expandSearchQuery,
-  matchesProductSearch,
-} from "@/lib/products/catalog-attributes";
+import { SearchIndex } from "@/lib/search/fuzzy";
+import { productFields } from "@/lib/search/catalog";
 import {
   dailyShuffleSeed,
   randomShuffleSeed,
@@ -57,6 +55,17 @@ function toPgArrayLiteral(values: string[]): string {
   return `{${values.map((v) => `"${v.replace(/["\\]/g, "")}"`).join(",")}}`;
 }
 
+/** Every column except the (large) embedding vector. */
+const LISTING_COLUMNS: string =
+  "id, sku, name, slug, description, brand, price, compare_at_price, images, specs, occasions, recipients, collections, tags, in_stock, created_at, vendor_id, status, segment, stock_quantity, shipping_weight_kg, shipping_length_cm, shipping_width_cm, shipping_height_cm, product_type, master_category, color, condition, audience, search_keywords, vendor_original_price, size_options, variation";
+
+/** Forgiving, ranked search (best match first) with the shared engine. */
+function rankBySearch(products: Product[], query: string): Product[] {
+  if (!query.trim()) return products;
+  const index = new SearchIndex(products, (p) => productFields(p), (p) => p.name);
+  return index.search(query).map((hit) => hit.item);
+}
+
 function applyFiltersLocally(
   products: Product[],
   filters: ProductFilters = {},
@@ -65,7 +74,7 @@ function applyFiltersLocally(
   let result = products.filter((p) => matchesSegmentScope(p, scope));
 
   if (filters.search) {
-    result = result.filter((p) => matchesProductSearch(p, filters.search!));
+    result = rankBySearch(result, filters.search);
   }
 
   if (filters.brands?.length) {
@@ -202,6 +211,26 @@ export async function getProducts(
 
   try {
     const supabase = await createClient();
+
+    if (filters.search?.trim()) {
+      const { data: rows, error: searchError } = await applySegmentScope(
+        supabase.from("products").select(LISTING_COLUMNS).eq("status", "live"),
+        scope,
+      ).limit(5000);
+      if (searchError) {
+        console.error("getProducts(search):", searchError.message);
+        return getProductsFromFallback(params);
+      }
+      const tiers = await getMarkupTiers();
+      const marked = (rows ?? []).map((row) =>
+        applyClientMarkupToProduct(mapProductRow(row as unknown as Record<string, unknown>), tiers),
+      );
+      // Filters first, then relevance; an explicit sort overrides relevance.
+      const ranked = applyFiltersLocally(marked, filters, scope);
+      const ordered = sort === "random" ? ranked : sortProducts(ranked, sort, seed);
+      return paginateProducts(ordered, page, pageSize);
+    }
+
     let query = applySegmentScope(
       supabase
         .from("products")
@@ -209,33 +238,6 @@ export async function getProducts(
         .eq("status", "live"),
       scope,
     );
-
-    if (filters.search) {
-      const terms = expandSearchQuery(filters.search);
-      // Broad OR across catalog fields + keyword array; refine with fuzzy locally
-      // when PostgREST returns a page that still needs typo tolerance.
-      const clauses = terms.flatMap((term) => {
-        const like = `%${term.replace(/[%_,]/g, "")}%`;
-        return [
-          `name.ilike.${like}`,
-          `brand.ilike.${like}`,
-          `description.ilike.${like}`,
-          `product_type.ilike.${like}`,
-          `master_category.ilike.${like}`,
-          `color.ilike.${like}`,
-          `condition.ilike.${like}`,
-          `audience.ilike.${like}`,
-        ];
-      });
-      // Prefer keyword overlap for exact synonym tokens when short enough for URL.
-      for (const term of terms.slice(0, 6)) {
-        const safe = term.replace(/[^a-z0-9-]/gi, "");
-        if (safe) clauses.push(`search_keywords.cs.{${safe}}`);
-      }
-      if (clauses.length) {
-        query = query.or(clauses.join(","));
-      }
-    }
 
     if (filters.brands?.length) {
       query = query.in("brand", filters.brands);
@@ -311,15 +313,9 @@ export async function getProducts(
       }
 
       const tiers = await getMarkupTiers();
-      let products = data.map((row) =>
+      const products = data.map((row) =>
         applyClientMarkupToProduct(mapProductRow(row), tiers),
       );
-
-      if (filters.search) {
-        products = products.filter((p) =>
-          matchesProductSearch(p, filters.search!),
-        );
-      }
 
       return paginateProducts(sortProducts(products, "random", seed), page, pageSize);
     }
@@ -351,24 +347,6 @@ export async function getProducts(
 
     // Empty catalog is intentional after a wipe — do not resurrect seed fallbacks.
     if (!data || data.length === 0) {
-      // Soft fallback: broader fetch + local fuzzy/synonym match for typos.
-      if (filters.search) {
-        const { data: pool } = await applySegmentScope(
-          supabase.from("products").select("*").eq("status", "live"),
-          scope,
-        )
-          .order("created_at", { ascending: false })
-          .limit(200);
-        if (pool?.length) {
-          const tiers = await getMarkupTiers();
-          const marked = pool.map((row) =>
-            applyClientMarkupToProduct(mapProductRow(row), tiers),
-          );
-          const filtered = applyFiltersLocally(marked, filters, scope);
-          const sorted = sortProducts(filtered, sort, seed);
-          return paginateProducts(sorted, page, pageSize);
-        }
-      }
       return {
         products: [],
         total: count ?? 0,
@@ -379,21 +357,11 @@ export async function getProducts(
     }
 
     const tiers = await getMarkupTiers();
-    let products = data.map((row) =>
+    const products = data.map((row) =>
       applyClientMarkupToProduct(mapProductRow(row), tiers),
     );
 
-    // Tighten DB-broad search with synonym + fuzzy local filter.
-    if (filters.search) {
-      products = products.filter((p) =>
-        matchesProductSearch(p, filters.search!),
-      );
-    }
-
-    const total =
-      filters.search && products.length < (count ?? products.length)
-        ? products.length
-        : (count ?? products.length);
+    const total = count ?? products.length;
 
     return {
       products,

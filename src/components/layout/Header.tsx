@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { IconBag, IconChevronDown, IconSearch } from "@/components/ui/Icons";
 import { HeaderAccountLink } from "@/components/auth/HeaderAccountLink";
 import { HeaderFeedbackLink } from "@/components/feedback/HeaderFeedbackLink";
@@ -12,6 +12,8 @@ import { AfterDarkDiscreetStrip } from "@/components/layout/AfterDarkDiscreetStr
 import { Logo } from "@/components/brand/Logo";
 import { ChristmasLights } from "@/components/christmas/ChristmasLights";
 import { useCart } from "@/providers/CartProvider";
+import { SearchBox } from "@/components/search/SearchBox";
+import { loadSearchIndex } from "@/lib/search/client-index";
 import {
   NAV_DROPDOWN_LINKS,
   NAV_STATIC_LINKS,
@@ -69,8 +71,6 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const router = useRouter();
   const pathname = usePathname();
   const { itemCount, openCart } = useCart();
 
@@ -78,6 +78,28 @@ export function Header() {
     setMenuOpen(false);
     setOpenDropdown(null);
   }, [pathname]);
+
+  // Warm the search catalogue once the page has settled, so suggestions are
+  // instant on the first tap (phones never fire the hover prefetch). Skipped
+  // when the visitor has asked to save data.
+  useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+    const warm = () => void loadSearchIndex().catch(() => null);
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | undefined;
+    const timer = window.setTimeout(() => {
+      if (w.requestIdleCallback) idleId = w.requestIdleCallback(warm, { timeout: 4000 });
+      else warm();
+    }, 3500);
+    return () => {
+      window.clearTimeout(timer);
+      if (idleId !== undefined) w.cancelIdleCallback?.(idleId);
+    };
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -93,12 +115,6 @@ export function Header() {
     };
   }, [menuOpen]);
 
-  function handleSearch(e: React.FormEvent) {
-    e.preventDefault();
-    const q = searchQuery.trim();
-    router.push(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
-    setSearchOpen(false);
-  }
 
   return (
     <header className="sticky top-0 z-50 border-b border-kay-border-light/80 bg-kay-bg/95 backdrop-blur-md">
@@ -211,44 +227,14 @@ export function Header() {
           </Link>
           <div className="relative flex items-center">
             {searchOpen ? (
-              <form
-                onSubmit={handleSearch}
-                className="flex items-center overflow-hidden rounded-full border border-kay-border bg-kay-input-bg focus-within:border-kay-fg"
-              >
-                <label htmlFor="header-search" className="sr-only">
-                  Search gifts
-                </label>
-                <input
-                  id="header-search"
-                  type="search"
-                  autoFocus
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Escape") {
-                      setSearchOpen(false);
-                      setSearchQuery("");
-                    }
-                  }}
-                  onBlur={() => {
-                    if (!searchQuery.trim()) setSearchOpen(false);
-                  }}
-                  placeholder="Search…"
-                  className="h-9 w-[min(42vw,11rem)] bg-transparent pl-3.5 pr-1 text-[12px] text-kay-fg outline-none placeholder:text-kay-subtle sm:w-36 lg:w-44"
-                />
-                <button
-                  type="submit"
-                  aria-label="Submit search"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center text-kay-fg transition-opacity hover:opacity-55"
-                >
-                  <IconSearch className="h-4 w-4" />
-                </button>
-              </form>
+              <SearchBox variant="header" autoFocus inputId="header-search" onDismiss={() => setSearchOpen(false)} />
             ) : (
               <button
                 type="button"
                 aria-label="Search"
                 onClick={() => setSearchOpen(true)}
+                onPointerEnter={() => void loadSearchIndex().catch(() => null)}
+                onFocus={() => void loadSearchIndex().catch(() => null)}
                 className="flex h-9 w-9 items-center justify-center text-kay-fg transition-opacity hover:opacity-55"
               >
                 <IconSearch />

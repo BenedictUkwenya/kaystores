@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { IconSearch } from "@/components/ui/Icons";
+import { SearchBox } from "@/components/search/SearchBox";
 
 type Props = {
   initialQuery?: string;
@@ -14,7 +15,24 @@ type Props = {
   preserveParams?: Record<string, string | undefined>;
 };
 
-export function CatalogSearchForm({
+export function CatalogSearchForm(props: Props) {
+  if ((props.basePath ?? "/search") === "/search" && (props.variant ?? "light") === "light") {
+    return (
+      <div className={props.className}>
+        <SearchBox
+          variant="page"
+          initialQuery={props.initialQuery}
+          placeholder={props.placeholder}
+          inputId={props.inputId}
+          preserveParams={props.preserveParams}
+        />
+      </div>
+    );
+  }
+  return <PlainSearchForm {...props} />;
+}
+
+function PlainSearchForm({
   initialQuery = "",
   basePath = "/search",
   placeholder = "Search gifts…",

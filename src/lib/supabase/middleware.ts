@@ -34,6 +34,7 @@ const API_OPEN_WITHOUT_VERIFY = [
   "/api/reveal",
   "/api/handover",
   "/api/ai",
+  "/api/search",
 ];
 
 function withCookies(target: NextResponse, source: NextResponse) {
