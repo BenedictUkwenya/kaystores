@@ -1,6 +1,6 @@
 import { PRICING_CONFIG } from "@/lib/pricing/config";
 
-export type DoorZone = "abuja" | "minna" | "outside";
+export type DoorZone = "abuja" | "outside";
 
 export type KayDeliveryChoice = {
   rateId: string;
@@ -31,37 +31,48 @@ function locationText(destination: Destination) {
     .toLowerCase();
 }
 
-/** Abuja or Minna anywhere in the address the shopper added. Otherwise outside. */
+/** Abuja anywhere in the address the shopper added. Otherwise outside. */
 export function doorZone(destination: Destination): DoorZone {
   const text = locationText(destination);
-  if (/\bminna\b/.test(text)) return "minna";
   if (/\babuja\b/.test(text) || /\bfct\b/.test(text) || text.includes("federal capital")) {
     return "abuja";
   }
   return "outside";
 }
 
-export function isAbujaOrMinna(destination: Destination) {
-  return doorZone(destination) !== "outside";
-}
-
 const ZONE_DETAIL: Record<DoorZone, string> = {
   abuja: "Abuja",
-  minna: "Minna",
-  outside: "Outside Abuja and Minna",
+  outside: "Outside Abuja",
 };
 
-/** One door rate, chosen from the address. Abuja and Minna are ₦5,000. */
+export const DOOR_RATE_ID = "manual-door";
+export const PICKUP_RATE_ID = "manual-pickup";
+
+/** Door delivery and pickup from the courier's drop location, priced by the address. */
 export function kayDeliveryChoices(destination: Destination): KayDeliveryChoice[] {
   const rates = PRICING_CONFIG.delivery;
   const zone = doorZone(destination);
+  const abuja = zone === "abuja";
   return [
     {
-      rateId: "manual-door",
+      rateId: DOOR_RATE_ID,
       label: "Door delivery",
-      detail: ZONE_DETAIL[zone],
-      amount: zone === "outside" ? rates.outsideDoor : rates.localDoor,
+      detail: `${ZONE_DETAIL[zone]} · brought to your address`,
+      amount: abuja ? rates.abujaDoor : rates.outsideDoor,
+      zone,
+    },
+    {
+      rateId: PICKUP_RATE_ID,
+      label: "Pickup at drop location",
+      detail: `${ZONE_DETAIL[zone]} · collect it from the assigned drop point near you`,
+      amount: abuja ? rates.abujaPickup : rates.outsidePickup,
       zone,
     },
   ];
+}
+
+/** Price a Kay rate id for an address. Older ids ("manual") count as door delivery. */
+export function kayDeliveryAmount(destination: Destination, rateId: string | null | undefined) {
+  const choices = kayDeliveryChoices(destination);
+  return (choices.find((c) => c.rateId === rateId) ?? choices[0]).amount;
 }

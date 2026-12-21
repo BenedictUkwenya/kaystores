@@ -34,8 +34,10 @@ export default function TermsPage() {
             are confirmed upon successful payment.
           </p>
           <p>
-            <strong className="text-kay-fg">Delivery:</strong> door delivery
-            is ₦5,000 in Abuja and Minna, and ₦10,000 everywhere else. We
+            <strong className="text-kay-fg">Delivery:</strong> in Abuja,
+            door delivery is ₦6,000 and pickup from the courier&apos;s assigned
+            drop location is ₦3,000. Everywhere else, door delivery is ₦8,000
+            and pickup is ₦5,000. We
             target delivery within 72 hours of payment confirmation. A 2% tax
             is added to the product total. Delays will be communicated
             promptly.

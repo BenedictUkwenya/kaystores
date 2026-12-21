@@ -989,22 +989,43 @@ export function CheckoutForm({
           <CheckoutStep step={2} title="Delivery service">
             <div className="space-y-4">
               <p className="text-[13px] leading-relaxed text-kay-muted">
-                This follows the location you added. Abuja and Minna are ₦5,000. Anywhere else is ₦10,000.
+                Priced by the location you added. Abuja: ₦6,000 to your door or ₦3,000 to pick up. Anywhere else: ₦8,000 to your door or ₦5,000 to pick up. Pickup means you collect it from the courier&apos;s assigned drop location; we&apos;ll send you the address.
               </p>
 
               <div className="grid gap-3 sm:grid-cols-2">
-                {manualEnabled && selectedChoice && (
-                  <div className="rounded-xl border border-kay-gold bg-kay-gold-light/30 p-4 text-left">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-kay-gold">
-                      Kay delivery
-                    </p>
-                    <p className="mt-1 text-[14px] font-medium text-kay-fg">{selectedChoice.label}</p>
-                    <p className="mt-1 text-[12px] text-kay-muted">{selectedChoice.detail}</p>
-                    <p className="mt-2 text-[14px] font-semibold text-kay-fg">
-                      {formatNaira(selectedChoice.amount)}
-                    </p>
-                  </div>
-                )}
+                {manualEnabled &&
+                  deliveryChoices.map((choice) => {
+                    const active = choice.rateId === selectedChoice?.rateId;
+                    return (
+                      <button
+                        key={choice.rateId}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          deliveryPickedRef.current = true;
+                          setDeliveryChoiceId(choice.rateId);
+                          const quote = shippingQuotes.find(
+                            (q) => q.kind === "manual" && q.rateId === choice.rateId,
+                          );
+                          if (quote) setSelectedShippingToken(quote.token);
+                        }}
+                        className={`rounded-xl border p-4 text-left transition-all ${
+                          active
+                            ? "border-kay-gold bg-kay-gold-light/30"
+                            : "border-kay-border hover:border-kay-gold/50"
+                        }`}
+                      >
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-kay-gold">
+                          Kay delivery
+                        </p>
+                        <p className="mt-1 text-[14px] font-medium text-kay-fg">{choice.label}</p>
+                        <p className="mt-1 text-[12px] text-kay-muted">{choice.detail}</p>
+                        <p className="mt-2 text-[14px] font-semibold text-kay-fg">
+                          {formatNaira(choice.amount)}
+                        </p>
+                      </button>
+                    );
+                  })}
                 {terminalEnabled && (
                   <button
                     type="button"

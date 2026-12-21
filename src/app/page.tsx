@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import { HeroSection } from "@/components/home/HeroSection";
 import { KitchenEntry } from "@/components/home/KitchenEntry";
 import { DrinksEntry } from "@/components/home/DrinksEntry";
+import { AfterDarkPromo } from "@/components/home/AfterDarkPromo";
 import { AIConciergeSection } from "@/components/home/AIConciergeSection";
 import { ShopBySection } from "@/components/home/ShopBySection";
 import { CuratedSection } from "@/components/home/CuratedSection";
@@ -71,6 +72,7 @@ export default async function Home() {
             <DrinksEntry />
           </div>
         </section>
+        <AfterDarkPromo />
         <LaunchCountdownHero />
         {showAdvent && (
           <AdventCalendar products={adventProducts} year={year} initialToday={adventDayToday()} />

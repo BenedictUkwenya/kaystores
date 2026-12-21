@@ -100,7 +100,7 @@ export const FAQ_ITEMS = [
 export const DELIVERY_SECTIONS = [
   {
     title: "Delivery prices",
-    body: "Door delivery is ₦5,000 in Abuja and Minna, and ₦10,000 everywhere else. A 2% tax is added to the product total at checkout.",
+    body: "In Abuja, door delivery is ₦6,000, or ₦3,000 if you pick it up yourself from the courier's assigned drop location. Everywhere else, door delivery is ₦8,000 and pickup is ₦5,000. A 2% tax is added to the product total at checkout.",
   },
   {
     title: "Our delivery promise",

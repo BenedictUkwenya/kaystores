@@ -42,6 +42,12 @@ export async function GiftJobView({ job, order }: { job: Job; order: Order }) {
       .select("*, vendors(business_name, contact_name, contact_phone, contact_email, pickup_address)")
       .eq("order_id", order.id)) ?? { data: [] };
   const items = (data ?? []) as unknown as VendorItemRow[];
+  const { data: chosenRate } =
+    (await admin
+      ?.from("shipping_quotes")
+      .select("carrier_name, service_name, amount")
+      .eq("order_id", order.id)
+      .maybeSingle()) ?? { data: null };
   const openItems = items.filter((i) => i.fulfillment_status !== "cancelled");
   const paid = order.paymentStatus === "paid";
   const allItemsQcPassed = openItems.every((i) =>
@@ -121,6 +127,15 @@ export async function GiftJobView({ job, order }: { job: Job; order: Order }) {
               {order.deliveryType === "gift" ? "Gift delivery" : "Buyer address"}
               {order.anonymousPackaging ? " · Anonymous packaging" : ""}
             </p>
+            {chosenRate?.carrier_name && (
+              <p className="font-medium text-kay-fg">
+                Delivery: {chosenRate.carrier_name}
+                {chosenRate.amount != null ? ` (${formatNaira(Number(chosenRate.amount))})` : ""}
+                {chosenRate.carrier_name.startsWith("Pickup")
+                  ? " — send the client the drop location address."
+                  : ""}
+              </p>
+            )}
             {addressLines.length > 0 ? (
               <p className="whitespace-pre-line text-kay-fg">{addressLines.join("\n")}</p>
             ) : (

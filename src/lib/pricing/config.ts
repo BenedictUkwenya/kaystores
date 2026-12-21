@@ -29,10 +29,14 @@ export const PRICING_CONFIG = {
     curationFeeRate: 0,
   },
   delivery: {
-    /** Door delivery in Abuja or Minna. */
-    localDoor: 5_000,
-    /** Door delivery everywhere else. */
-    outsideDoor: 10_000,
+    /** Abuja: delivered to the door. */
+    abujaDoor: 6_000,
+    /** Abuja: shopper collects it from the courier's assigned drop location. */
+    abujaPickup: 3_000,
+    /** Everywhere else (Minna included): delivered to the door. */
+    outsideDoor: 8_000,
+    /** Everywhere else: shopper collects it from the assigned drop location. */
+    outsidePickup: 5_000,
   },
   taxRate: testMode ? 0 : 0.02,
 } as const;

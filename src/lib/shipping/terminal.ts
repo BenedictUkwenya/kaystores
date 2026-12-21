@@ -11,7 +11,7 @@ import {
   MANUAL_RATE_ID,
   MANUAL_SHIPMENT_ID,
 } from "@/types/shipping-settings";
-import { kayDeliveryChoices } from "@/lib/shipping/kay-delivery-prices";
+import { kayDeliveryAmount } from "@/lib/shipping/kay-delivery-prices";
 
 const API_URL = "https://api.terminal.africa/v1";
 
@@ -433,9 +433,9 @@ export async function getSelectedQuoteAmount(
     throw new Error("Live carrier rates are turned off. Choose Kay delivery instead.");
   }
   if (isManualShippingQuote(data)) {
-    const expected = destination ? kayDeliveryChoices(destination)[0]?.amount : null;
+    const expected = destination ? kayDeliveryAmount(destination, data.terminal_rate_id) : null;
     if (expected == null || Number(data.amount) !== expected) {
-      throw new Error("Door delivery for this address changed. Please try again.");
+      throw new Error("Delivery for this address changed. Please try again.");
     }
     return Number(data.amount);
   }
