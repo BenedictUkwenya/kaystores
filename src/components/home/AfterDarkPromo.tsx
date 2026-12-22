@@ -1,6 +1,9 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import { useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { IconLock } from "@/components/ui/Icons";
+import { AFTER_DARK_ADS, useRotatingIndex } from "@/lib/after-dark/promo-ads";
 import "./after-dark-promo.css";
 
 const CANDLES = [
@@ -23,11 +26,38 @@ const PROMISES = ["Plain, unbranded packaging", "Sender name kept private", "18+
 
 /** Candlelit homepage advert that draws shoppers into Kay After Dark. */
 export function AfterDarkPromo() {
+  const [paused, setPaused] = useState(false);
+  const [active, setActive] = useRotatingIndex(AFTER_DARK_ADS.length, 5000, paused);
+  const touchX = useRef<number | null>(null);
+  const step = (by: number) =>
+    setActive((i) => (i + by + AFTER_DARK_ADS.length) % AFTER_DARK_ADS.length);
+
   return (
-    <section className="bg-kay-bg px-4 py-4 lg:px-10" aria-label="Kay After Dark">
+    <section
+      className="bg-kay-bg px-4 py-4 lg:px-10"
+      aria-label="Kay After Dark"
+      aria-roledescription="carousel"
+    >
+      <div
+        className="relative mx-auto max-w-[1280px]"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={() => setPaused(false)}
+        onTouchStart={(e) => {
+          touchX.current = e.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(e) => {
+          const start = touchX.current;
+          touchX.current = null;
+          const end = e.changedTouches[0]?.clientX;
+          if (start == null || end == null || Math.abs(end - start) < 40) return;
+          step(end < start ? 1 : -1);
+        }}
+      >
       <Link
         href="/after-dark"
-        className="adp adp-card group relative mx-auto block max-w-[1280px] overflow-hidden rounded-2xl border border-[#e8a24a]/25 transition-colors hover:border-[#e8a24a]/60"
+        className="adp adp-card group relative block overflow-hidden rounded-2xl border border-[#e8a24a]/25 transition-colors hover:border-[#e8a24a]/60"
         style={{ boxShadow: "0 30px 60px -30px rgba(0,0,0,0.6)" }}
       >
         {/* Candlelight scene: its own band on top on phones, the right half on wider screens. */}
@@ -64,15 +94,26 @@ export function AfterDarkPromo() {
             <IconLock className="h-3 w-3 opacity-80" />
           </p>
 
-          <h2 className="mt-5 font-serif text-[34px] leading-[1.05] text-[#f6ead8] sm:text-[46px] lg:text-[54px]">
-            Want <em className="adp-spice italic">spicier</em> gifts
-            <br className="hidden sm:block" /> for your partner?
-          </h2>
-
-          <p className="mt-4 max-w-[460px] text-[15px] leading-relaxed text-[#f6ead8]/75 sm:text-[16px]">
-            You get it. Our after-hours edit of gifts made for two, chosen for
-            the moments that stay between you.
-          </p>
+          {/* Every advert sits in the same grid cell, so the card keeps the tallest one's height. */}
+          <div className="mt-5 grid">
+            {AFTER_DARK_ADS.map((ad, i) => (
+              <div
+                key={ad.strip}
+                className="adp-slide [grid-area:1/1]"
+                data-active={i === active}
+                aria-hidden={i !== active}
+              >
+                <h2 className="font-serif text-[34px] leading-[1.05] text-[#f6ead8] sm:text-[46px] lg:text-[54px]">
+                  {ad.title[0]}
+                  <em className="adp-spice italic">{ad.title[1]}</em>
+                  {ad.title[2]}
+                </h2>
+                <p className="mt-4 max-w-[460px] text-[15px] leading-relaxed text-[#f6ead8]/75 sm:text-[16px]">
+                  {ad.body}
+                </p>
+              </div>
+            ))}
+          </div>
 
           <ul className="mt-5 flex flex-wrap gap-2">
             {TEASERS.map((t) => (
@@ -96,6 +137,22 @@ export function AfterDarkPromo() {
           </div>
         </div>
       </Link>
+
+      <div className="absolute right-4 top-4 z-20 flex items-center gap-1.5 sm:right-6 sm:top-6">
+        {AFTER_DARK_ADS.map((ad, i) => (
+          <button
+            key={ad.strip}
+            type="button"
+            aria-label={`Show advert ${i + 1} of ${AFTER_DARK_ADS.length}`}
+            aria-current={i === active}
+            onClick={() => setActive(i)}
+            className={`h-1.5 rounded-full transition-all duration-500 ${
+              i === active ? "w-6 bg-[#e8a24a]" : "w-1.5 bg-[#f6ead8]/35 hover:bg-[#f6ead8]/70"
+            }`}
+          />
+        ))}
+      </div>
+      </div>
     </section>
   );
 }

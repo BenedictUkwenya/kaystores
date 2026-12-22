@@ -140,7 +140,18 @@
   100% { transform: translate(var(--adp-drift, 12px), -220px); opacity: 0; }
 }
 
+/* Banner slides: the active advert fades up, the rest fade out in place. */
+.adp-slide {
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.adp-slide[data-active="false"] {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .adp-slide { transition: none; }
   .adp-spice,
   .adp-dot::after,
   .adp-cta,
