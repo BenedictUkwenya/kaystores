@@ -30,11 +30,12 @@ export function AfterDarkPromo() {
         className="adp adp-card group relative mx-auto block max-w-[1280px] overflow-hidden rounded-2xl border border-[#e8a24a]/25 transition-colors hover:border-[#e8a24a]/60"
         style={{ boxShadow: "0 30px 60px -30px rgba(0,0,0,0.6)" }}
       >
-        {/* Candlelight scene, right side; sits faintly behind the text on phones. */}
+        {/* Candlelight scene: its own band on top on phones, the right half on wider screens. */}
         <div
-          className="pointer-events-none absolute inset-y-0 right-0 z-0 w-[70%] opacity-40 sm:w-[48%] sm:opacity-100"
+          className="pointer-events-none relative z-0 h-[150px] w-full sm:absolute sm:inset-y-0 sm:right-0 sm:h-auto sm:w-[48%]"
           aria-hidden
         >
+          <div className="absolute inset-0 origin-bottom scale-[0.62] sm:scale-100">
           {CANDLES.map((c) => (
             <div key={c.left} className="absolute bottom-0" style={{ left: c.left }}>
               <div className="adp-halo" style={{ bottom: c.height - 80, animationDelay: c.delay }} />
@@ -52,10 +53,11 @@ export function AfterDarkPromo() {
               style={{ left: e.left, animationDelay: e.delay, "--adp-drift": e.drift } as CSSProperties}
             />
           ))}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0b0705] via-transparent to-transparent" />
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0b0705]/80 via-transparent to-transparent sm:bg-gradient-to-r sm:from-[#0b0705]" />
         </div>
 
-        <div className="relative z-10 max-w-[620px] px-6 py-9 sm:px-10 sm:py-12 lg:py-14">
+        <div className="relative z-10 max-w-[620px] px-6 pb-8 pt-1 sm:px-10 sm:py-12 lg:py-14">
           <p className="inline-flex items-center gap-2.5 rounded-full border border-[#e8a24a]/35 bg-black/40 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#e8a24a] backdrop-blur-sm sm:text-[11px]">
             <span className="adp-dot h-1.5 w-1.5 rounded-full bg-[#e8a24a]" />
             Now open · Kay After Dark

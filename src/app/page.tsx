@@ -66,13 +66,13 @@ export default async function Home() {
         ) : (
           <HeroSection />
         )}
+        <AfterDarkPromo />
         <section className="bg-kay-bg px-4 pb-2 lg:px-10">
           <div className="mx-auto grid max-w-[1280px] gap-3 sm:grid-cols-2">
             <KitchenEntry />
             <DrinksEntry />
           </div>
         </section>
-        <AfterDarkPromo />
         <LaunchCountdownHero />
         {showAdvent && (
           <AdventCalendar products={adventProducts} year={year} initialToday={adventDayToday()} />
