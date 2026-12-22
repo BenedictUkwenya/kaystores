@@ -4,26 +4,30 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { IconLock } from "@/components/ui/Icons";
 
-/** After Dark entry under the storefront header, shown in light and dark mode alike. */
+/** After Dark entry under the storefront header: a dark candlelit band in every theme. */
 export function AfterDarkDiscreetStrip() {
   const pathname = usePathname();
   if (pathname.startsWith("/after-dark")) return null;
 
   return (
-    <div className="kay-ad-strip border-b border-kay-gold/15 bg-gradient-to-r from-transparent via-kay-surface/80 to-transparent">
-      <div className="mx-auto flex max-w-[1440px] justify-center px-4 py-2 sm:px-12 lg:px-16 xl:px-20">
-        <Link
-          href="/after-dark"
-          className="group inline-flex items-center gap-2.5 text-[10px] font-medium uppercase tracking-[0.22em] text-kay-gold/85 transition-colors hover:text-kay-gold"
-        >
-          <IconLock className="h-3 w-3 shrink-0 opacity-70" />
-          <span>Kay After Dark · The intimate edit</span>
-          <span className="h-px w-4 bg-kay-gold/30 transition-all group-hover:w-6 group-hover:bg-kay-gold/60" />
-          <span className="text-kay-subtle transition-colors group-hover:text-kay-gold/90">
-            18+ · Visit
-          </span>
-        </Link>
+    <Link
+      href="/after-dark"
+      className="kay-ad-strip group block border-b border-[#e8a24a]/20"
+      style={{
+        background:
+          "radial-gradient(ellipse 30% 200% at 50% 50%, rgba(232,162,74,0.22), transparent 70%), linear-gradient(90deg, #0b0705, #1a0f0a 50%, #0b0705)",
+      }}
+    >
+      <div className="mx-auto flex max-w-[1440px] items-center justify-center gap-2.5 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.2em] text-[#e8a24a] sm:text-[11px]">
+        <IconLock className="h-3 w-3 shrink-0 opacity-80" />
+        <span>
+          Kay After Dark<span className="hidden sm:inline"> · Spicier gifts for your partner</span>
+        </span>
+        <span className="h-px w-4 bg-[#e8a24a]/40 transition-all group-hover:w-7 group-hover:bg-[#e8a24a]" />
+        <span className="font-semibold text-[#f6ead8] transition-colors group-hover:text-[#e8a24a]">
+          18+ · Step inside →
+        </span>
       </div>
-    </div>
+    </Link>
   );
 }

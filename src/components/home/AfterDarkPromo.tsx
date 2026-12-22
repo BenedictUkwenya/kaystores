@@ -1,34 +1,98 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { IconLock } from "@/components/ui/Icons";
+import "./after-dark-promo.css";
 
-/** Homepage advert for Kay After Dark: a candlelit banner that points to the 18+ edit. */
+const CANDLES = [
+  { left: "18%", width: 46, height: 120, delay: "0s" },
+  { left: "48%", width: 58, height: 170, delay: "0.7s" },
+  { left: "76%", width: 40, height: 90, delay: "1.3s" },
+];
+
+const EMBERS = [
+  { left: "22%", delay: "0s", drift: "18px" },
+  { left: "35%", delay: "1.8s", drift: "-10px" },
+  { left: "50%", delay: "3.1s", drift: "14px" },
+  { left: "62%", delay: "0.9s", drift: "-16px" },
+  { left: "78%", delay: "2.4s", drift: "10px" },
+  { left: "44%", delay: "4.2s", drift: "-6px" },
+];
+
+const TEASERS = ["Perfumes", "Silks & lace", "Sensual gifts", "For couples"];
+const PROMISES = ["Plain, unbranded packaging", "Sender name kept private", "18+ only"];
+
+/** Candlelit homepage advert that draws shoppers into Kay After Dark. */
 export function AfterDarkPromo() {
   return (
-    <section className="bg-kay-bg px-4 py-3 lg:px-10" aria-label="Kay After Dark">
+    <section className="bg-kay-bg px-4 py-4 lg:px-10" aria-label="Kay After Dark">
       <Link
         href="/after-dark"
-        className="group relative mx-auto flex max-w-[1280px] flex-col gap-4 overflow-hidden rounded-xl border border-[#e8a24a]/30 px-6 py-6 transition-colors hover:border-[#e8a24a]/70 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-7"
-        style={{
-          background:
-            "radial-gradient(ellipse 35% 90% at 12% 60%, rgba(232,162,74,0.28), transparent 70%), radial-gradient(ellipse 30% 80% at 92% 40%, rgba(232,162,74,0.22), transparent 70%), linear-gradient(120deg, #0b0806, #1a100a)",
-          boxShadow: "var(--kay-card-shadow)",
-        }}
+        className="adp adp-card group relative mx-auto block max-w-[1280px] overflow-hidden rounded-2xl border border-[#e8a24a]/25 transition-colors hover:border-[#e8a24a]/60"
+        style={{ boxShadow: "0 30px 60px -30px rgba(0,0,0,0.6)" }}
       >
-        <div className="min-w-0">
-          <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e8a24a]">
-            <IconLock className="h-3 w-3" />
-            Kay After Dark · 18+
-          </p>
-          <p className="mt-2 font-serif text-[22px] leading-tight text-[#f6ead8] sm:text-[28px]">
-            Want spicier gifts for your partner?
-          </p>
-          <p className="mt-1.5 text-[14px] text-[#f6ead8]/75">
-            You get it. Perfumes, silks and sensual gifts, packed discreetly.
-          </p>
+        {/* Candlelight scene, right side; sits faintly behind the text on phones. */}
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 z-0 w-[70%] opacity-40 sm:w-[48%] sm:opacity-100"
+          aria-hidden
+        >
+          {CANDLES.map((c) => (
+            <div key={c.left} className="absolute bottom-0" style={{ left: c.left }}>
+              <div className="adp-halo" style={{ bottom: c.height - 80, animationDelay: c.delay }} />
+              <div
+                className="adp-candle"
+                style={{ width: c.width, height: c.height, left: -c.width / 2 }}
+              />
+              <div className="adp-flame" style={{ bottom: c.height + 4, animationDelay: c.delay }} />
+            </div>
+          ))}
+          {EMBERS.map((e) => (
+            <span
+              key={e.left + e.delay}
+              className="adp-ember"
+              style={{ left: e.left, animationDelay: e.delay, "--adp-drift": e.drift } as CSSProperties}
+            />
+          ))}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0b0705] via-transparent to-transparent" />
         </div>
-        <span className="inline-flex shrink-0 items-center justify-center self-start rounded-full bg-[#e8a24a] px-5 py-2.5 text-[13px] font-semibold text-[#1a100a] transition-transform group-hover:translate-x-0.5 sm:self-center">
-          Visit After Dark →
-        </span>
+
+        <div className="relative z-10 max-w-[620px] px-6 py-9 sm:px-10 sm:py-12 lg:py-14">
+          <p className="inline-flex items-center gap-2.5 rounded-full border border-[#e8a24a]/35 bg-black/40 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#e8a24a] backdrop-blur-sm sm:text-[11px]">
+            <span className="adp-dot h-1.5 w-1.5 rounded-full bg-[#e8a24a]" />
+            Now open · Kay After Dark
+            <IconLock className="h-3 w-3 opacity-80" />
+          </p>
+
+          <h2 className="mt-5 font-serif text-[34px] leading-[1.05] text-[#f6ead8] sm:text-[46px] lg:text-[54px]">
+            Want <em className="adp-spice italic">spicier</em> gifts
+            <br className="hidden sm:block" /> for your partner?
+          </h2>
+
+          <p className="mt-4 max-w-[460px] text-[15px] leading-relaxed text-[#f6ead8]/75 sm:text-[16px]">
+            You get it. Our after-hours edit of gifts made for two, chosen for
+            the moments that stay between you.
+          </p>
+
+          <ul className="mt-5 flex flex-wrap gap-2">
+            {TEASERS.map((t) => (
+              <li
+                key={t}
+                className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[12px] text-[#f6ead8]/85"
+              >
+                {t}
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <span className="adp-cta inline-flex h-12 items-center justify-center rounded-full bg-[#e8a24a] px-7 text-[14px] font-semibold tracking-wide text-[#1a100a] transition-transform group-hover:scale-[1.03]">
+              Step inside
+              <span className="ml-2 transition-transform group-hover:translate-x-1">→</span>
+            </span>
+            <span className="text-[12px] text-[#f6ead8]/55">
+              {PROMISES.join("  ·  ")}
+            </span>
+          </div>
+        </div>
       </Link>
     </section>
   );
