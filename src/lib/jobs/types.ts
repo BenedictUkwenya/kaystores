@@ -51,6 +51,15 @@ export type Job = {
   paid: boolean;
   createdAt: string;
   href: string;
+  /** Latest chat message from a vendor or the client that no admin has answered yet. */
+  unreadMessage?: UnreadMessage;
+};
+
+export type UnreadMessage = {
+  from: "vendor" | "customer";
+  senderName: string;
+  body: string;
+  at: string;
 };
 
 export type VendorJobTab = "todo" | "in_progress" | "done";

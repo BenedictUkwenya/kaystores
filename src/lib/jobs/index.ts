@@ -16,7 +16,7 @@ import { getMarkupTiers } from "@/lib/pricing/markup";
 import { giftJob, giftVendorJob, mapGiftLine, type GiftLine } from "@/lib/jobs/gift";
 import { kitchenJob, kitchenVendorJob } from "@/lib/jobs/kitchen";
 import { conciergeJob, conciergeVendorJob } from "@/lib/jobs/concierge";
-import type { Job, JobKind, JobUrgency, VendorJob } from "@/lib/jobs/types";
+import type { Job, JobKind, JobUrgency, UnreadMessage, VendorJob } from "@/lib/jobs/types";
 
 export * from "@/lib/jobs/types";
 
@@ -47,6 +47,63 @@ async function linesForOrders(orderIds: string[]): Promise<Map<string, GiftLine[
   return byOrder;
 }
 
+/**
+ * For each order or Kitchen request, the newest message on a line whose last word
+ * came from a vendor or the client: those are waiting on an admin reply.
+ */
+async function unansweredMessages(
+  table: "order_support_messages" | "table_request_messages",
+  ids: string[],
+): Promise<Map<string, UnreadMessage>> {
+  const idColumn = table === "order_support_messages" ? "order_id" : "request_id";
+  const waiting = new Map<string, UnreadMessage>();
+  for (let i = 0; i < ids.length; i += 100) {
+    const { data, error } = await db()
+      .from(table)
+      .select(`${idColumn}, channel, sender_role, sender_name, body, created_at`)
+      .in(idColumn, ids.slice(i, i + 100))
+      .order("created_at", { ascending: false })
+      .limit(1000);
+    if (error) throw new Error(error.message);
+    const seen = new Set<string>();
+    for (const row of (data ?? []) as unknown as Record<string, unknown>[]) {
+      const id = String(row[idColumn]);
+      const line = `${id}:${String(row.channel)}`;
+      if (seen.has(line)) continue;
+      seen.add(line);
+      const role = String(row.sender_role);
+      if (role === "admin" || waiting.has(id)) continue;
+      waiting.set(id, {
+        from: role === "vendor" ? "vendor" : "customer",
+        senderName: String(row.sender_name ?? ""),
+        body: String(row.body ?? ""),
+        at: String(row.created_at),
+      });
+    }
+  }
+  return waiting;
+}
+
+/** Flag jobs with an unanswered message and lift them to at least "soon". */
+async function withUnread(
+  jobs: Job[],
+  table: "order_support_messages" | "table_request_messages",
+): Promise<Job[]> {
+  const waiting = await unansweredMessages(
+    table,
+    jobs.map((job) => job.id),
+  ).catch(logged(`${table} unread`, new Map<string, UnreadMessage>()));
+  return jobs.map((job) => {
+    const message = waiting.get(job.id);
+    if (!message) return job;
+    return {
+      ...job,
+      unreadMessage: message,
+      urgency: job.urgency === "overdue" ? "overdue" : "soon",
+    };
+  });
+}
+
 async function loadGiftJobs(): Promise<Job[]> {
   const { data, error } = await db()
     .from("orders")
@@ -56,12 +113,15 @@ async function loadGiftJobs(): Promise<Job[]> {
   if (error) throw new Error(error.message);
   const orders = (data ?? []).map((row) => mapOrderRow(row as OrderRow));
   const lines = await linesForOrders(orders.map((o) => o.id));
-  return orders.map((order) => giftJob(order, lines.get(order.id) ?? []));
+  return withUnread(
+    orders.map((order) => giftJob(order, lines.get(order.id) ?? [])),
+    "order_support_messages",
+  );
 }
 
 async function loadKitchenJobs(): Promise<Job[]> {
   const requests = await listTableRequests({ limit: RECENT_LIMIT });
-  return requests.map(kitchenJob);
+  return withUnread(requests.map(kitchenJob), "table_request_messages");
 }
 
 async function loadConciergeJobs(): Promise<Job[]> {
@@ -133,7 +193,7 @@ export type AdminTodoCounts = Record<JobKind, number> & { total: number };
 export function countAdminTodo(jobs: Job[]): AdminTodoCounts {
   const counts: AdminTodoCounts = { gift: 0, kitchen: 0, concierge: 0, total: 0 };
   for (const job of jobs) {
-    if (job.actor !== "admin") continue;
+    if (job.actor !== "admin" && !job.unreadMessage) continue;
     counts[job.kind] += 1;
     counts.total += 1;
   }

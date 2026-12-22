@@ -1,5 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { claimChatNotification, sendNotice } from "@/lib/email/notice";
+import { sendThrottledChatNotice } from "@/lib/email/notice";
 import { getEmailSiteUrl } from "@/lib/site";
 import { orderAccessPath, tableAccessPath } from "@/lib/orders/access";
 import type { ChatChannel } from "@/types/order-support";
@@ -29,8 +29,7 @@ async function notifyTeam(input: {
   body: string;
   ctaUrl: string;
 }) {
-  if (!(await claimChatNotification(input.threadKey, "team"))) return;
-  await sendNotice({
+  await sendThrottledChatNotice(input.threadKey, "team", {
     type: "chat_message",
     toTeam: true,
     subject: input.subject,
@@ -54,8 +53,7 @@ async function notifyPerson(input: {
 }) {
   const recipient = input.email.trim().toLowerCase();
   if (!recipient) return;
-  if (!(await claimChatNotification(input.threadKey, recipient))) return;
-  await sendNotice({
+  await sendThrottledChatNotice(input.threadKey, recipient, {
     type: "chat_message",
     to: [recipient],
     subject: input.subject,

@@ -22,15 +22,17 @@ export async function sendNotice(
 const CHAT_THROTTLE_MS = 10 * 60 * 1000;
 
 /**
- * True when this recipient may be emailed about this thread now
- * (records the send). Fails open if the log table is missing.
+ * Email this recipient about this chat thread, at most once per 10 minutes.
+ * The thread counts as notified only after the email is accepted, so a failed
+ * send does not silence the next message. Sends anyway if the log table is missing.
  */
-export async function claimChatNotification(
+export async function sendThrottledChatNotice(
   threadKey: string,
   recipient: string,
-): Promise<boolean> {
+  notice: Parameters<typeof sendNotice>[0],
+) {
   const db = createAdminClient();
-  if (!db) return false;
+  if (!db) return;
   const now = new Date();
   const { data, error } = await db
     .from("chat_notification_log")
@@ -38,19 +40,19 @@ export async function claimChatNotification(
     .eq("thread_key", threadKey)
     .eq("recipient", recipient)
     .maybeSingle();
-  if (error) return true;
   if (
+    !error &&
     data?.notified_at &&
-    now.getTime() - new Date(String(data.notified_at)).getTime() <
-      CHAT_THROTTLE_MS
+    now.getTime() - new Date(String(data.notified_at)).getTime() < CHAT_THROTTLE_MS
   ) {
-    return false;
+    return;
   }
+  const result = await sendNotice(notice);
+  if (!result.ok) return;
   await db
     .from("chat_notification_log")
     .upsert(
       { thread_key: threadKey, recipient, notified_at: now.toISOString() },
       { onConflict: "thread_key,recipient" },
     );
-  return true;
 }

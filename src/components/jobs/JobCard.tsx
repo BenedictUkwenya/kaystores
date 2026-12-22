@@ -46,6 +46,20 @@ export function JobCard({ job, compact = false, showActor = false }: Props) {
         {!compact && <p className="text-[11px] text-kay-subtle">{job.subtitle}</p>}
       </Link>
 
+      {job.unreadMessage && (
+        <Link
+          href={job.href}
+          className="mt-2 block rounded-xl border border-sky-500/50 bg-sky-500/10 px-3 py-2 text-[12px] leading-relaxed text-kay-fg hover:border-sky-500"
+        >
+          <span className="font-semibold">
+            New message from {job.unreadMessage.from === "vendor" ? "the vendor" : "the client"}
+            {job.unreadMessage.senderName ? ` (${job.unreadMessage.senderName})` : ""}
+          </span>
+          <span className="mt-0.5 line-clamp-2 block">“{job.unreadMessage.body}”</span>
+          <span className="mt-0.5 block text-[11px] opacity-75">Not answered yet · open to reply</span>
+        </Link>
+      )}
+
       <p
         className={`mt-2 rounded-xl px-3 py-2 text-[12px] leading-relaxed ${
           job.actor === "admin" ? "bg-kay-gold-light/40 text-kay-fg" : "bg-kay-surface text-kay-muted"
