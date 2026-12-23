@@ -67,6 +67,10 @@ export function OrderPaymentSection({
             label={`Pay ${formatNaira(order.pricing.grandTotal)}`}
           />
         )}
+        <p className="mt-3 text-[12px] leading-relaxed text-kay-muted">
+          Payment declined or not going through? Try another card or a bank transfer, or
+          message us in the chat on this page and we&apos;ll help you pay another way.
+        </p>
         {error && <p className="mt-3 text-[13px] text-red-700">{error}</p>}
       </div>
     );

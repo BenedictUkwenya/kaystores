@@ -19,7 +19,8 @@ type Props = {
   required?: boolean;
 };
 
-const LAGOS = { lat: 6.5244, lng: 3.3792 };
+/** Most Kay shoppers are in Abuja, so the map opens there. */
+const ABUJA = { lat: 9.0765, lng: 7.3986 };
 
 export function AddressLocationPicker({
   value,
@@ -85,7 +86,7 @@ export function AddressLocationPicker({
       const start =
         valueRef.current.lat != null && valueRef.current.lng != null
           ? { lat: valueRef.current.lat, lng: valueRef.current.lng }
-          : LAGOS;
+          : ABUJA;
 
       const map = L.map(mapEl.current, {
         center: [start.lat, start.lng],

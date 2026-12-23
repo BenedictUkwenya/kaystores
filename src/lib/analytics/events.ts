@@ -36,6 +36,13 @@ export type AnalyticsEvents = {
     item_count: number;
     subtotal: number;
   };
+  /** Shopper sent to Paystack (retry: from the Pay button, not checkout). */
+  payment_started: { kind: string; id: string; retry?: boolean };
+  payment_start_failed: { kind: string; reason: string };
+  /** Shopper back from Paystack: what Paystack says happened. */
+  payment_returned: { status: string; reason: string };
+  /** Checkout found an unpaid order from this browser and offered to finish it. */
+  pending_order_shown: { order_id: string };
   search_performed: { query_length: number; results?: number };
   // Server-side, reliable events
   payment_confirmed: {

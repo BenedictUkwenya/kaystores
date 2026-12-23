@@ -15,9 +15,11 @@ import { ManualPaymentConfirm } from "@/components/checkout/ManualPaymentConfirm
 import { AddressLocationPicker } from "@/components/checkout/AddressLocationPicker";
 import { redirectToPaystackCheckout } from "@/components/payments/PaystackPayButton";
 import {
+  SPLIT_MAX_PEOPLE,
   SPLIT_MIN_PEOPLE,
   SPLIT_WINDOW_HOURS,
   maxSplitPeople,
+  minShareAmount,
   splitAmounts,
 } from "@/lib/payments/split-math";
 import {
@@ -39,6 +41,7 @@ import { useCheckoutPrefill } from "@/hooks/useCheckoutPrefill";
 import { CheckoutProcessing } from "@/components/checkout/CheckoutProcessing";
 import { AfterDarkPrivacyBanner } from "@/components/checkout/AfterDarkPrivacyBanner";
 import { markCartPendingOrder } from "@/components/checkout/ClearCartOnPaid";
+import { PendingOrderBanner } from "@/components/checkout/PendingOrderBanner";
 import { isValidEmail, normalizeNigerianPhone } from "@/lib/geo/nigeria";
 import { OCCASIONS } from "@/lib/shop/taxonomy";
 import { earliestArrivalDate, formatOccasionDate } from "@/lib/orders/occasion";
@@ -154,6 +157,18 @@ export function CheckoutForm({
     : [];
 
   useCheckoutPrefill({ setFirstName, setLastName, setBuyer });
+
+  // Back from Paystack via the browser's back/forward cache: leave the
+  // "Redirecting to Paystack" screen so the shopper isn't stuck on it.
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      setPlacedOrder(null);
+      setSubmitting(false);
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
 
   useEffect(() => {
     if (isPrivateCheckout || hasPrivateItems) setAnonymousPackaging(true);
@@ -552,6 +567,8 @@ export function CheckoutForm({
     <form onSubmit={handleSubmit}>
       <div className="grid gap-8 lg:grid-cols-[1fr_380px] lg:gap-10 xl:grid-cols-[1fr_420px]">
         <div className="space-y-6">
+          <PendingOrderBanner />
+
           {/* Phones: the total up front, items one tap away. */}
           <details className="group rounded-xl border border-kay-border bg-kay-surface-elevated lg:hidden">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
@@ -1311,6 +1328,13 @@ export function CheckoutForm({
                             </button>
                           </div>
                         </div>
+                        {splitPeople >= splitMax && (
+                          <p className="mt-2 text-[12px] text-kay-muted">
+                            {splitMax >= SPLIT_MAX_PEOPLE
+                              ? `Up to ${SPLIT_MAX_PEOPLE} people can share one order.`
+                              : `Up to ${splitMax} people for this total: each share must be at least ${formatNaira(minShareAmount())}.`}
+                          </p>
+                        )}
                         <p className="mt-3 text-[13px] text-kay-muted">
                           {splitPreview.every((a) => a === splitPreview[0]) ? (
                             <>

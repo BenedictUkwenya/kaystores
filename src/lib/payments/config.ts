@@ -46,10 +46,25 @@ export function buildTxRef(kind: PaymentKind, id: string): string {
   return `${kind}_${id}`;
 }
 
+/**
+ * Paystack refuses to reuse a reference, so every attempt gets its own:
+ * `order_<id>.<random>`. Without this, paying again after a failed or
+ * abandoned attempt fails with "Duplicate Transaction Reference".
+ */
+export function buildAttemptTxRef(kind: PaymentKind, id: string): string {
+  const bytes = new Uint8Array(6);
+  crypto.getRandomValues(bytes);
+  const suffix = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  return `${buildTxRef(kind, id)}.${suffix}`;
+}
+
+/** Reads `kind_<id>`, `kind:<id>` (Flutterwave) and `kind_<id>.<attempt>`. */
 export function parseTxRef(
   txRef: string,
 ): { kind: PaymentKind; id: string } | null {
-  const match = /^(order|concierge|share|table)[_:]([0-9a-f-]{36})$/i.exec(txRef.trim());
+  const match = /^(order|concierge|share|table)[_:]([0-9a-f-]{36})(?:\.[0-9a-z]{1,24})?$/i.exec(
+    txRef.trim(),
+  );
   if (!match) return null;
   return { kind: match[1].toLowerCase() as PaymentKind, id: match[2] };
 }

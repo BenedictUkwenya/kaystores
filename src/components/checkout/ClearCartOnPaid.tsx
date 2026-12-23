@@ -14,6 +14,23 @@ export function markCartPendingOrder(orderId: string) {
   }
 }
 
+/** The order this bag was last sent to Paystack as, if any. */
+export function readCartPendingOrder(): string | null {
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function forgetCartPendingOrder() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // ignore
+  }
+}
+
 /** Empties the bag once the order it became has been paid. */
 export function ClearCartOnPaid({ orderId, paid }: { orderId: string; paid: boolean }) {
   const { clearCart } = useCart();

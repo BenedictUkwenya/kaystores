@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { getSiteUrl } from "@/lib/site";
 import {
-  buildTxRef,
+  buildAttemptTxRef,
   getPaystackPublicKey,
   getPaystackSecretKey,
   type PaymentKind,
@@ -67,7 +67,7 @@ export function koboToNaira(amountKobo: number): number {
 export async function initializePaystackPayment(
   input: PaystackInitInput,
 ): Promise<PaystackInitResponse> {
-  const txRef = buildTxRef(input.kind, input.id);
+  const txRef = buildAttemptTxRef(input.kind, input.id);
   const callbackUrl = `${getSiteUrl()}${input.redirectPath}`;
 
   const data = await paystackFetch<{

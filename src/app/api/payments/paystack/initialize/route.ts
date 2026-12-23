@@ -278,6 +278,7 @@ export async function GET(request: Request) {
       return NextResponse.json({
         paid: false,
         status: verified?.status ?? "unknown",
+        reason: verified?.gateway_response ?? null,
       });
     }
 
