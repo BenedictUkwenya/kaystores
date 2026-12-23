@@ -1,7 +1,9 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
-import { kayDeliveryChoices } from "@/lib/shipping/kay-delivery-prices";
+import { PICKUP_RATE_ID, kayDeliveryChoices } from "@/lib/shipping/kay-delivery-prices";
+import { listActivePickupPoints } from "@/lib/shipping/pickup-points-store";
+import { pickupPointLine, pickupPointsFor } from "@/lib/shipping/pickup-points";
 import { matchNigerianState } from "@/lib/geo/nigeria";
 import { getShippingSettings } from "@/lib/shipping/settings";
 import { MANUAL_SHIPMENT_ID } from "@/types/shipping-settings";
@@ -18,6 +20,8 @@ function cartFingerprint(items: OrderItem[]) {
 export async function createKayDeliveryQuotes(input: {
   items: OrderItem[];
   destination: AddressDetails;
+  /** Drop location the shopper picked for pickup; must be active and in their state. */
+  pickupPointId?: string | null;
 }): Promise<ShippingQuote[]> {
   const settings = await getShippingSettings();
   if (!settings.manualEnabled) {
@@ -31,8 +35,17 @@ export async function createKayDeliveryQuotes(input: {
     city: input.destination.city.trim(),
     state: matchNigerianState(input.destination.state) ?? input.destination.state.trim(),
   };
+  const nearby = pickupPointsFor(await listActivePickupPoints(), destination);
+  const point = nearby.find((p) => p.id === input.pickupPointId) ?? null;
   const quotes: ShippingQuote[] = [];
-  for (const choice of kayDeliveryChoices(destination)) {
+  for (const base of kayDeliveryChoices(destination)) {
+    const isPickup = base.rateId === PICKUP_RATE_ID;
+    // The quote carries the picked drop point so admin and the order page can show it.
+    const choice = {
+      ...base,
+      detail: isPickup && point ? point.name : isPickup ? "Drop point to be assigned by Kay" : base.detail,
+      eta: isPickup && point ? pickupPointLine(point) : base.detail,
+    };
     const { data, error } = await admin
       .from("shipping_quotes")
       .insert({
@@ -42,7 +55,7 @@ export async function createKayDeliveryQuotes(input: {
         service_name: choice.detail,
         amount: choice.amount,
         currency: "NGN",
-        delivery_eta: choice.detail,
+        delivery_eta: choice.eta,
         delivery_date: null,
         destination,
         cart_fingerprint: cartFingerprint(input.items),
@@ -57,7 +70,7 @@ export async function createKayDeliveryQuotes(input: {
       serviceName: choice.detail,
       amount: choice.amount,
       currency: "NGN",
-      deliveryEta: choice.detail,
+      deliveryEta: choice.eta,
       hubName: "Kay",
       kind: "manual",
       rateId: choice.rateId,

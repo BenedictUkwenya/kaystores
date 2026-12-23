@@ -42,7 +42,8 @@ import { markCartPendingOrder } from "@/components/checkout/ClearCartOnPaid";
 import { isValidEmail, normalizeNigerianPhone } from "@/lib/geo/nigeria";
 import { OCCASIONS } from "@/lib/shop/taxonomy";
 import { earliestArrivalDate, formatOccasionDate } from "@/lib/orders/occasion";
-import { kayDeliveryChoices } from "@/lib/shipping/kay-delivery-prices";
+import { PICKUP_RATE_ID, kayDeliveryChoices } from "@/lib/shipping/kay-delivery-prices";
+import { pickupPointLine, pickupPointsFor, type PickupPoint } from "@/lib/shipping/pickup-points";
 
 const emptyAddress: AddressDetails = {
   line1: "",
@@ -80,6 +81,8 @@ export function CheckoutForm({
   const [selectedShippingToken, setSelectedShippingToken] = useState("");
   const [deliveryChoiceId, setDeliveryChoiceId] = useState("manual-door");
   const deliveryChoiceRef = useRef(deliveryChoiceId);
+  const [pickupPoints, setPickupPoints] = useState<PickupPoint[]>([]);
+  const [pickupPointId, setPickupPointId] = useState("");
   const deliveryPickedRef = useRef(false);
   const quoteRequestRef = useRef(0);
   const [quoting, setQuoting] = useState(false);
@@ -137,6 +140,10 @@ export function CheckoutForm({
     [items, quotedAmount],
   );
   deliveryChoiceRef.current = deliveryChoiceId;
+  const nearbyPoints = pickupPointsFor(pickupPoints, activeAddress);
+  const pickingUp = selectedChoice?.rateId === PICKUP_RATE_ID;
+  // Forget a picked drop point once the address moves to a state it doesn't serve.
+  const chosenPointId = nearbyPoints.some((point) => point.id === pickupPointId) ? pickupPointId : "";
 
   const splitMax = maxSplitPeople(pricing.grandTotal);
   const splitAvailable = paystackEnabled && splitMax >= SPLIT_MIN_PEOPLE;
@@ -167,7 +174,7 @@ export function CheckoutForm({
     deliveryType === "gift"
       ? [deliveryType, recipientAddress.line1, recipientAddress.city, recipientAddress.state, recipientName, recipientEmail, recipientWhatsApp]
       : [deliveryType, buyerAddress.line1, buyerAddress.city, buyerAddress.state, fullName, buyer.email, buyer.phone],
-  );
+  ) + (pickingUp ? chosenPointId : "");
   const itemsKey = items.map((i) => `${i.productId}:${i.variationOptionId ?? ""}:${i.quantity}`).join("|");
   const lastQuoteKey = useRef(quoteKey + itemsKey);
   useEffect(() => {
@@ -187,6 +194,7 @@ export function CheckoutForm({
           setTerminalEnabled(data.settings.terminalEnabled !== false);
           setManualEnabled(data.settings.manualEnabled !== false);
         }
+        if (res.ok && Array.isArray(data.pickupPoints)) setPickupPoints(data.pickupPoints);
       } catch {
         // keep defaults
       }
@@ -227,7 +235,14 @@ export function CheckoutForm({
       const res = await fetch("/api/shipping/quote", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items, destination, recipient, mode }),
+        body: JSON.stringify({
+          items,
+          destination,
+          recipient,
+          mode,
+          // Fresh each render; the quote effect re-runs when the picked point changes.
+          pickupPointId: pickingUp && chosenPointId ? chosenPointId : null,
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Could not retrieve delivery rates.");
@@ -338,11 +353,16 @@ export function CheckoutForm({
       return;
     }
 
+    if (pickingUp && nearbyPoints.length > 0 && !chosenPointId) {
+      setError("Choose the drop location you'll collect from.");
+      return;
+    }
+
     setSubmitting(true);
     const shippingQuoteToken = await getDeliveryRates("manual");
     if (!shippingQuoteToken) {
       setSubmitting(false);
-      setError((current) => current || "Could not confirm door delivery for this address. Try again.");
+      setError((current) => current || "Could not confirm delivery for this address. Try again.");
       return;
     }
     const instructions = deliveryNotes.trim() || undefined;
@@ -989,11 +1009,17 @@ export function CheckoutForm({
           <CheckoutStep step={2} title="Delivery service">
             <div className="space-y-4">
               <p className="text-[13px] leading-relaxed text-kay-muted">
-                Priced by the location you added. Abuja: ₦6,000 to your door or ₦3,000 to pick up. Anywhere else: ₦8,000 to your door or ₦5,000 to pick up. Pickup means you collect it from the courier&apos;s assigned drop location; we&apos;ll send you the address.
+                Priced by the location you added. Abuja: ₦6,000 to your door or ₦3,000 to pick up. Anywhere else: ₦8,000 to your door or ₦5,000 to pick up. Pickup means you collect it yourself from a courier drop location near you.
               </p>
 
               <div className="grid gap-3 sm:grid-cols-2">
+                {manualEnabled && !activeAddress.state.trim() && (
+                  <p className="rounded-xl border border-dashed border-kay-border px-4 py-4 text-[13px] text-kay-muted sm:col-span-2">
+                    Add {deliveryType === "gift" ? "the recipient's" : "your"} address above to see delivery prices.
+                  </p>
+                )}
                 {manualEnabled &&
+                  activeAddress.state.trim() &&
                   deliveryChoices.map((choice) => {
                     const active = choice.rateId === selectedChoice?.rateId;
                     return (
@@ -1052,6 +1078,46 @@ export function CheckoutForm({
                   </button>
                 )}
               </div>
+
+              {manualEnabled && pickingUp && (
+                <fieldset className="space-y-2">
+                  <legend className="text-[13px] font-medium text-kay-fg">
+                    Where will you collect it?
+                  </legend>
+                  {nearbyPoints.length === 0 ? (
+                    <p className="rounded-xl border border-kay-border-light bg-kay-surface/60 px-4 py-3 text-[13px] text-kay-muted">
+                      {activeAddress.state
+                        ? "We'll assign the nearest drop location and send you the address after you order."
+                        : "Add your state above to see drop locations near you."}
+                    </p>
+                  ) : (
+                    nearbyPoints.map((point) => (
+                      <label
+                        key={point.id}
+                        className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors ${
+                          chosenPointId === point.id
+                            ? "border-kay-gold bg-kay-gold-light/30"
+                            : "border-kay-border hover:border-kay-gold/50"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="pickup-point"
+                          className="mt-1"
+                          checked={chosenPointId === point.id}
+                          onChange={() => setPickupPointId(point.id)}
+                        />
+                        <span className="min-w-0">
+                          <span className="block text-[14px] font-medium text-kay-fg">{point.name}</span>
+                          <span className="mt-0.5 block text-[12px] leading-relaxed text-kay-muted">
+                            {pickupPointLine(point)}
+                          </span>
+                        </span>
+                      </label>
+                    ))
+                  )}
+                </fieldset>
+              )}
 
               {manualEnabled && terminalEnabled && (
                 <button
@@ -1167,7 +1233,7 @@ export function CheckoutForm({
                   Pay with Paystack
                 </p>
                 <p className="mt-1 text-[13px] text-kay-muted">
-                  Tap <span className="font-medium text-kay-fg">Pay with Paystack</span>{" "}
+                  Tap <span className="font-medium text-kay-fg">Pay</span>{" "}
                   below — we create your order, then open Paystack so you can pay{" "}
                   {formatNaira(pricing.grandTotal)} by card, transfer, or USSD.
                 </p>
@@ -1284,10 +1350,10 @@ export function CheckoutForm({
                     ? `Split between ${splitPeople} people`
                     : isPrivateCheckout
                     ? paystackEnabled
-                      ? "Pay privately with Paystack"
+                      ? `Pay ${formatNaira(pricing.grandTotal)} privately`
                       : "Place private order"
                     : paystackEnabled
-                      ? "Pay with Paystack"
+                      ? `Pay ${formatNaira(pricing.grandTotal)}`
                       : "Place order"
                   : "Minimum order not met"}
               {!submitting &&

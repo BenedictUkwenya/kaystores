@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getOrder } from "@/lib/orders/store";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { formatNaira } from "@/lib/data/home";
 import { absoluteUrl } from "@/lib/site";
 import { PRICING_CONFIG } from "@/lib/pricing/config";
@@ -101,6 +102,13 @@ export default async function OrderConfirmationPage({
     order.handoverToken && absoluteUrl(`/handover/${order.handoverToken}`);
   const deliveryAddress = getDeliveryAddress(order);
   const deliveryLines = formatAddressLines(deliveryAddress);
+  const { data: pickup } =
+    (await createAdminClient()
+      ?.from("shipping_quotes")
+      .select("service_name, delivery_eta")
+      .eq("order_id", order.id)
+      .eq("terminal_rate_id", "manual-pickup")
+      .maybeSingle()) ?? { data: null };
 
   return (
     <div
@@ -225,6 +233,21 @@ export default async function OrderConfirmationPage({
             <p className="mt-2 whitespace-pre-line text-[14px] leading-relaxed text-kay-fg">
               {deliveryLines.join("\n")}
             </p>
+          )}
+          {pickup && (
+            <div className="mt-3 rounded-lg border border-kay-gold/40 bg-kay-gold-light/30 px-4 py-3 text-[13px] leading-relaxed text-kay-fg">
+              <p className="font-medium">Pickup at a drop location</p>
+              {pickup.service_name && !String(pickup.service_name).startsWith("Drop point to be assigned") ? (
+                <p className="mt-0.5">
+                  {pickup.service_name}
+                  {pickup.delivery_eta ? ` — ${pickup.delivery_eta}` : ""}
+                </p>
+              ) : (
+                <p className="mt-0.5 text-kay-muted">
+                  We&apos;ll send you the drop location address once your order is on its way.
+                </p>
+              )}
+            </div>
           )}
         </div>
 

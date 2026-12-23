@@ -45,7 +45,7 @@ export async function GiftJobView({ job, order }: { job: Job; order: Order }) {
   const { data: chosenRate } =
     (await admin
       ?.from("shipping_quotes")
-      .select("carrier_name, service_name, amount")
+      .select("carrier_name, service_name, delivery_eta, terminal_rate_id, amount")
       .eq("order_id", order.id)
       .maybeSingle()) ?? { data: null };
   const openItems = items.filter((i) => i.fulfillment_status !== "cancelled");
@@ -131,9 +131,18 @@ export async function GiftJobView({ job, order }: { job: Job; order: Order }) {
               <p className="font-medium text-kay-fg">
                 Delivery: {chosenRate.carrier_name}
                 {chosenRate.amount != null ? ` (${formatNaira(Number(chosenRate.amount))})` : ""}
-                {chosenRate.carrier_name.startsWith("Pickup")
-                  ? " — send the client the drop location address."
-                  : ""}
+              </p>
+            )}
+            {chosenRate?.terminal_rate_id === "manual-pickup" && (
+              <p className="rounded-lg bg-kay-gold-light/40 px-3 py-2 text-kay-fg">
+                {chosenRate.service_name && !chosenRate.service_name.startsWith("Drop point to be assigned") ? (
+                  <>
+                    Collecting from <strong>{chosenRate.service_name}</strong>
+                    {chosenRate.delivery_eta ? ` — ${chosenRate.delivery_eta}` : ""}. Send the order there.
+                  </>
+                ) : (
+                  <>No drop location picked: choose the nearest one and send the client its address.</>
+                )}
               </p>
             )}
             {addressLines.length > 0 ? (

@@ -2,11 +2,15 @@ import { NextResponse } from "next/server";
 import { quoteTerminalShipping } from "@/lib/shipping/terminal";
 import { createKayDeliveryQuotes } from "@/lib/shipping/kay-rates";
 import { getShippingSettings } from "@/lib/shipping/settings";
+import { listActivePickupPoints } from "@/lib/shipping/pickup-points-store";
 import type { AddressDetails, BuyerDetails, OrderItem } from "@/types/order";
 
 export async function GET() {
-  const settings = await getShippingSettings();
-  return NextResponse.json({ settings });
+  const [settings, pickupPoints] = await Promise.all([
+    getShippingSettings(),
+    listActivePickupPoints(),
+  ]);
+  return NextResponse.json({ settings, pickupPoints });
 }
 
 export async function POST(request: Request) {
@@ -16,6 +20,7 @@ export async function POST(request: Request) {
       destination?: AddressDetails;
       recipient?: BuyerDetails;
       mode?: "terminal" | "manual" | "all";
+      pickupPointId?: string | null;
     };
     if (!body.items?.length || !body.destination || !body.recipient) {
       return NextResponse.json(
@@ -47,6 +52,7 @@ export async function POST(request: Request) {
         ...(await createKayDeliveryQuotes({
           items: body.items,
           destination,
+          pickupPointId: typeof body.pickupPointId === "string" ? body.pickupPointId : null,
         })),
       );
     }
