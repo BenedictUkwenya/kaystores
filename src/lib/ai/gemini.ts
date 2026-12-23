@@ -42,7 +42,10 @@ export async function generateGeminiText(input: {
   json?: boolean;
 }): Promise<string | null> {
   const apiKey = geminiKey();
-  if (!apiKey) return null;
+  if (!apiKey) {
+    console.error("[gemini] GEMINI_API_KEY is not set");
+    return null;
+  }
 
   for (const model of GEMINI_CHAT_MODELS) {
     try {
@@ -60,6 +63,9 @@ export async function generateGeminiText(input: {
       });
       if (!res.ok) {
         if (SKIP_STATUS.has(res.status)) continue;
+        // 400/401/403 mean the key or request is wrong for every model: say so in the logs.
+        const detail = await res.text().catch(() => "");
+        console.error(`[gemini] ${model} ${res.status}: ${detail.slice(0, 300)}`);
         return null;
       }
       const data = (await res.json()) as {
