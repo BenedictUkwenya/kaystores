@@ -101,6 +101,25 @@ export async function sendKayEmail(
   return { ok: true, id: result?.id };
 }
 
+/** The drop location on a pickup order, or null for door delivery. */
+async function pickupForOrder(
+  orderId: string,
+): Promise<{ name: string | null; line: string | null } | null> {
+  const db = createAdminClient();
+  if (!db) return null;
+  const { data } = await db
+    .from("shipping_quotes")
+    .select("service_name, delivery_eta")
+    .eq("order_id", orderId)
+    .eq("terminal_rate_id", "manual-pickup")
+    .maybeSingle();
+  if (!data) return null;
+  const name = data.service_name ? String(data.service_name) : "";
+  // Checkout saves this placeholder when the shopper's state has no drop locations yet.
+  if (!name || name.startsWith("Drop point to be assigned")) return { name: null, line: null };
+  return { name, line: data.delivery_eta ? String(data.delivery_eta) : null };
+}
+
 export async function notifyOrderEmails(
   order: Order,
   appUrl: string,
@@ -109,7 +128,11 @@ export async function notifyOrderEmails(
   const tasks: Promise<SendEmailResult>[] = [
     sendKayEmail({
       type: "order_confirmation",
-      order: { ...order, accessUrl: `${appUrl}${orderAccessPath(order.id)}` },
+      order: {
+        ...order,
+        accessUrl: `${appUrl}${orderAccessPath(order.id)}`,
+        pickup: await pickupForOrder(order.id),
+      },
       appUrl,
     }),
   ];

@@ -9,7 +9,11 @@ export type OrderEmailPayload = {
     | "handover_completed"
     | "gift_recipient";
   appUrl: string;
-  order: Order & { accessUrl?: string };
+  order: Order & {
+    accessUrl?: string;
+    /** Pickup orders only: the drop location (name null until Kay assigns one). */
+    pickup?: { name: string | null; line: string | null } | null;
+  };
 };
 
 export type GiftRevealOpenedEmailPayload = {

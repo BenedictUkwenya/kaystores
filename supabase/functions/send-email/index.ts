@@ -20,6 +20,8 @@ type Order = {
   handoverToken?: string;
   revealToken?: string;
   accessUrl?: string;
+  /** Set when the shopper chose pickup; name is null until Kay assigns a point. */
+  pickup?: { name?: string | null; line?: string | null } | null;
   id?: string;
   anonymousPackaging?: boolean;
   buyerAddress?: Address;
@@ -385,18 +387,21 @@ function buildMessage(
             ? `<p style="color:#5c5c5c;line-height:1.6">Hi ${order.buyer.fullName}, we've received your confidential ${refLabel} <strong>${order.orderNumber}</strong>. Item titles are never included in this email.</p>
             <ul style="color:#5c5c5c;padding-left:18px">${items}</ul>
             <p style="font-size:18px;color:#000"><strong>Total: ${naira(order.pricing.grandTotal)}</strong></p>
+            ${pickupBlock(order)}
             <p style="color:#5c5c5c;font-size:13px">Payment received. Packaging is plain and unmarked — we'll email you when it's on its way.</p>
             ${viewCta}`
             : isGift
               ? `<p style="color:#5c5c5c;line-height:1.6">Hi ${order.buyer.fullName}, we've received your gift order <strong>${order.orderNumber}</strong> for <strong>${recipient}</strong>.</p>
             <ul style="color:#5c5c5c;padding-left:18px">${items}</ul>
             <p style="font-size:18px;color:#000"><strong>Total: ${naira(order.pricing.grandTotal)}</strong></p>
+            ${pickupBlock(order)}
             <p style="color:#5c5c5c;font-size:13px">We've emailed <strong>${recipient}</strong>${recipientEmail ? ` at ${recipientEmail}` : ""} about this gift${order.gift?.addressUnknown ? " with a secure link to share their delivery address" : ""}. If they don't see it, ask them to check Spam and Promotions.</p>
             <p style="color:#5c5c5c;font-size:13px;margin-top:8px">Payment received — we'll email you when it ships.</p>
             ${viewCta}`
               : `<p style="color:#5c5c5c;line-height:1.6">Hi ${order.buyer.fullName}, we've received your order <strong>${order.orderNumber}</strong>.</p>
           <ul style="color:#5c5c5c;padding-left:18px">${items}</ul>
           <p style="font-size:18px;color:#000"><strong>Total: ${naira(order.pricing.grandTotal)}</strong></p>
+            ${pickupBlock(order)}
           <p style="color:#5c5c5c;font-size:13px">Payment received — we'll email you when it ships.</p>
           ${viewCta}`,
         );
@@ -406,7 +411,7 @@ function buildMessage(
           ? `Gift order confirmed — ${order.orderNumber}`
           : `Order confirmed — ${order.orderNumber}`;
       const text = discreet
-        ? `Hi ${order.buyer.fullName},\n\nYour confidential ${refLabel} ${order.orderNumber} is confirmed. Item titles are not included in this message.\n\n${itemsText}\n\nTotal: ${naira(order.pricing.grandTotal)}\n\n— Kay Private`
+        ? `Hi ${order.buyer.fullName},\n\nYour confidential ${refLabel} ${order.orderNumber} is confirmed. Item titles are not included in this message.\n\n${itemsText}\n\nTotal: ${naira(order.pricing.grandTotal)}${pickupText(order)}\n\n— Kay Private`
         : stripHtml(html);
       return {
         to: [order.buyer.email],
@@ -1111,6 +1116,22 @@ function buildMessage(
     default:
       return null;
   }
+}
+
+/** Where the shopper collects a pickup order; empty for door delivery. */
+function pickupBlock(order: Order): string {
+  if (!order.pickup) return "";
+  const where = order.pickup.name
+    ? `<strong>${order.pickup.name}</strong>${order.pickup.line ? ` — ${order.pickup.line}` : ""}`
+    : "We'll email you the drop location address once your order is on its way.";
+  return `<div style="margin:16px 0;padding:12px 16px;border-left:3px solid #b89a6a;background:#f9f7f2;color:#333;line-height:1.6;font-size:14px"><p style="margin:0 0 4px;font-weight:600">You're collecting this from a drop location</p><p style="margin:0">${where}</p></div>`;
+}
+
+function pickupText(order: Order): string {
+  if (!order.pickup) return "";
+  return order.pickup.name
+    ? `\n\nPickup at: ${order.pickup.name}${order.pickup.line ? ` — ${order.pickup.line}` : ""}`
+    : "\n\nPickup at a drop location: we'll email you the address once your order is on its way.";
 }
 
 function stripHtml(html: string): string {
