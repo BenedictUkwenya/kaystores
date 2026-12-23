@@ -1,5 +1,7 @@
 import "server-only";
 
+import { createAdminClient } from "@/lib/supabase/admin";
+
 /**
  * Reads headline numbers from PostHog's Query API (HogQL) for the admin
  * Analytics page. Server-only: the personal API key must never reach the browser.
@@ -35,7 +37,11 @@ export function getPostHogQueryConfig(): Config | null {
   };
 }
 
-async function hogql(config: Config, query: string): Promise<unknown[][]> {
+async function hogql(
+  config: Config,
+  query: string,
+  revalidateSeconds = 300,
+): Promise<unknown[][]> {
   const res = await fetch(
     `${config.host}/api/projects/${encodeURIComponent(config.projectId)}/query/`,
     {
@@ -46,7 +52,7 @@ async function hogql(config: Config, query: string): Promise<unknown[][]> {
       },
       body: JSON.stringify({ query: { kind: "HogQLQuery", query } }),
       // Keep the admin page quick and PostHog quota-friendly.
-      next: { revalidate: 300 },
+      next: { revalidate: revalidateSeconds },
     },
   );
   if (!res.ok) {
@@ -136,4 +142,120 @@ export async function fetchAnalyticsOverview(
       .filter((r) => r[0])
       .map((r) => ({ message: String(r[0]).slice(0, 140), count: num(r[1]) })),
   };
+}
+
+export type MonthlyRow = {
+  /** First day of the month, YYYY-MM-DD. */
+  month: string;
+  views: number;
+  visitors: number;
+  sessions: number;
+  paidOrders: number;
+  revenue: number;
+};
+
+export type MonthlyHistory = {
+  months: MonthlyRow[];
+  /** Whole history; visitors are unique across all months, so not the sum of the column. */
+  totals: Omit<MonthlyRow, "month">;
+};
+
+/**
+ * Paid shop orders and revenue per month (Lagos time), from the orders table:
+ * the source of truth for money, unlike analytics events.
+ */
+async function paidOrdersByMonth(): Promise<Map<string, { count: number; revenue: number }>> {
+  const db = createAdminClient();
+  const out = new Map<string, { count: number; revenue: number }>();
+  if (!db) return out;
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db
+      .from("orders")
+      .select("paid_at, created_at, pricing")
+      .eq("payment_status", "paid")
+      .order("created_at", { ascending: true })
+      .range(from, from + 999);
+    if (error) throw new Error(error.message);
+    for (const row of data ?? []) {
+      const when = new Date(String(row.paid_at ?? row.created_at));
+      const month = `${when.toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" }).slice(0, 7)}-01`;
+      const total = Number((row.pricing as { grandTotal?: number } | null)?.grandTotal ?? 0);
+      const m = out.get(month) ?? { count: 0, revenue: 0 };
+      m.count += 1;
+      m.revenue += Number.isFinite(total) ? total : 0;
+      out.set(month, m);
+    }
+    if (!data || data.length < 1000) break;
+  }
+  return out;
+}
+
+/**
+ * Every month with traffic or paid orders, oldest first. Traffic comes from
+ * PostHog (cached for an hour); paid orders and revenue from the orders table.
+ */
+export async function fetchMonthlyHistory(config: Config): Promise<MonthlyHistory> {
+  const pv = `event = '$pageview'`;
+  const month = `toString(toStartOfMonth(timestamp))`;
+  const [views, paid, allViews] = await Promise.all([
+    hogql(
+      config,
+      `SELECT ${month} AS m, count(), uniq(distinct_id), uniq(properties.$session_id) FROM events WHERE ${pv} GROUP BY m ORDER BY m`,
+      3600,
+    ),
+    paidOrdersByMonth(),
+    hogql(
+      config,
+      `SELECT count(), uniq(distinct_id), uniq(properties.$session_id) FROM events WHERE ${pv}`,
+      3600,
+    ),
+  ]);
+
+  const byMonth = new Map<string, MonthlyRow>();
+  const row = (m: string) => {
+    const key = m.slice(0, 10);
+    let r = byMonth.get(key);
+    if (!r) {
+      r = { month: key, views: 0, visitors: 0, sessions: 0, paidOrders: 0, revenue: 0 };
+      byMonth.set(key, r);
+    }
+    return r;
+  };
+  for (const r of views) {
+    const m = row(String(r[0]));
+    m.views = num(r[1]);
+    m.visitors = num(r[2]);
+    m.sessions = num(r[3]);
+  }
+  let paidTotal = 0;
+  let revenueTotal = 0;
+  for (const [key, p] of paid) {
+    const m = row(key);
+    m.paidOrders = p.count;
+    m.revenue = p.revenue;
+    paidTotal += p.count;
+    revenueTotal += p.revenue;
+  }
+
+  return {
+    months: [...byMonth.values()].sort((a, b) => a.month.localeCompare(b.month)),
+    totals: {
+      views: num(allViews[0]?.[0]),
+      visitors: num(allViews[0]?.[1]),
+      sessions: num(allViews[0]?.[2]),
+      paidOrders: paidTotal,
+      revenue: revenueTotal,
+    },
+  };
+}
+
+/** "2026-12-01" → "Dec 2026". */
+export function monthLabel(month: string): string {
+  const [y, m] = month.split("-").map(Number);
+  if (!y || !m) return month;
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-GB", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
