@@ -552,6 +552,27 @@ export function CheckoutForm({
     <form onSubmit={handleSubmit}>
       <div className="grid gap-8 lg:grid-cols-[1fr_380px] lg:gap-10 xl:grid-cols-[1fr_420px]">
         <div className="space-y-6">
+          {/* Phones: the total up front, items one tap away. */}
+          <details className="group rounded-xl border border-kay-border bg-kay-surface-elevated lg:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
+              <span className="text-[13px] font-medium text-kay-fg">
+                {isPrivateCheckout ? "Private summary" : "Order summary"}
+                <span className="ml-1.5 text-kay-muted">
+                  · {items.reduce((n, item) => n + item.quantity, 0)} item
+                  {items.reduce((n, item) => n + item.quantity, 0) === 1 ? "" : "s"}
+                </span>
+                <span className="ml-2 text-[12px] text-kay-gold group-open:hidden">Show</span>
+                <span className="ml-2 hidden text-[12px] text-kay-gold group-open:inline">Hide</span>
+              </span>
+              <span className="text-[15px] font-semibold text-kay-fg">
+                {formatNaira(pricing.grandTotal)}
+              </span>
+            </summary>
+            <div className="border-t border-kay-border-light">
+              <OrderSummary items={items} isPrivateCheckout={isPrivateCheckout} pricing={pricing} />
+            </div>
+          </details>
+
           {isPrivateCheckout && <AfterDarkPrivacyBanner />}
 
           <CheckoutStep
@@ -775,7 +796,12 @@ export function CheckoutForm({
                         : "border-kay-gold/70 bg-gradient-to-br from-kay-gold-light/50 via-kay-surface-elevated to-kay-surface"
                     }`}
                   >
-                    <div className="flex items-start gap-3 border-b border-kay-gold/25 bg-kay-gold/10 px-4 py-3.5 sm:px-5">
+                    {/* On phones the big intro only shows once Kay Reveal is switched on. */}
+                    <div
+                      className={`items-start gap-3 border-b border-kay-gold/25 bg-kay-gold/10 px-4 py-3.5 sm:flex sm:px-5 ${
+                        addReveal ? "flex" : "hidden"
+                      }`}
+                    >
                       <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-kay-gold text-white">
                         <IconSparkle className="h-5 w-5" />
                       </span>
@@ -803,19 +829,19 @@ export function CheckoutForm({
                         label={
                           addReveal
                             ? "Kay Reveal is on for this gift"
-                            : "Turn on Kay Reveal"
+                            : "Add a Kay Reveal"
                         }
                         description={
                           addReveal
                             ? "Upload media below, or finish after checkout on the order page."
-                            : "Optional — but it’s the magic that makes a Kay gift unforgettable."
+                            : "Optional: a video or photo they unlock by scanning the QR on the box."
                         }
                         checked={addReveal}
                         onChange={setAddReveal}
                       />
 
                       {!addReveal && (
-                        <p className="flex items-center gap-2 rounded-lg border border-dashed border-kay-gold/40 bg-kay-surface/60 px-3 py-2.5 text-[12px] text-kay-muted">
+                        <p className="hidden items-center gap-2 rounded-lg border border-dashed border-kay-gold/40 bg-kay-surface/60 px-3 py-2.5 text-[12px] text-kay-muted sm:flex">
                           <IconGift className="h-3.5 w-3.5 shrink-0 text-kay-gold" />
                           Flip the switch to attach a personal video or photo to
                           the QR on the box.
@@ -1009,7 +1035,7 @@ export function CheckoutForm({
           <CheckoutStep step={2} title="Delivery service">
             <div className="space-y-4">
               <p className="text-[13px] leading-relaxed text-kay-muted">
-                Priced by the location you added. Abuja: ₦6,000 to your door or ₦3,000 to pick up. Anywhere else: ₦8,000 to your door or ₦5,000 to pick up. Pickup means you collect it yourself from a courier drop location near you.
+                Door delivery, or pick it up yourself from a courier drop location near you for less.
               </p>
 
               <div className="grid gap-3 sm:grid-cols-2">
@@ -1376,7 +1402,7 @@ export function CheckoutForm({
           </div>
         </div>
 
-        <div className="lg:sticky lg:top-24 lg:self-start">
+        <div className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
           <OrderSummary
             items={items}
             isPrivateCheckout={isPrivateCheckout}
