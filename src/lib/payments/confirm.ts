@@ -342,19 +342,28 @@ export async function confirmSharePayment(
   return true;
 }
 
+/**
+ * Mark the target of a gateway payment as paid. The payment reference
+ * ("order_<id>" etc.) is public, so anyone can start a gateway payment
+ * against it for any amount: the amount and currency the gateway reports
+ * must match what Kay expects before anything is marked paid.
+ */
 export async function confirmPaymentFromTxRef(
   txRef: string,
   paymentReference: string,
-  paidAmountNaira?: number,
+  paidAmountNaira: number | undefined,
+  currency?: string | null,
 ): Promise<{ kind: PaymentKind; id: string } | null> {
   const parsed = parseTxRef(txRef);
   if (!parsed) return null;
+  if (paidAmountNaira === undefined || !Number.isFinite(paidAmountNaira)) return null;
+  if (currency && currency.toUpperCase() !== "NGN") return null;
+  const matches = (expected: number) =>
+    expected > 0 && Math.abs(paidAmountNaira - expected) <= 0.5;
 
   if (parsed.kind === "share") {
-    if (paidAmountNaira !== undefined) {
-      const share = await getShareById(parsed.id);
-      if (!share || Math.abs(paidAmountNaira - share.amount) > 0.5) return null;
-    }
+    const share = await getShareById(parsed.id);
+    if (!share || !matches(share.amount)) return null;
     const ok = await confirmSharePayment(parsed.id, paymentReference);
     return ok ? parsed : null;
   }
@@ -366,26 +375,20 @@ export async function confirmPaymentFromTxRef(
   }
 
   if (parsed.kind === "order") {
-    if (paidAmountNaira !== undefined) {
-      const order = await loadOrderForPayment(parsed.id);
-      if (!order || Math.abs(paidAmountNaira - order.grandTotal) > 0.5) {
-        return null;
-      }
-    }
+    const order = await loadOrderForPayment(parsed.id);
+    if (!order || !matches(order.grandTotal)) return null;
     const ok = await confirmOrderPayment(parsed.id, paymentReference);
     return ok ? parsed : null;
   }
 
+  // Concierge: check the amount before confirming, never after.
+  const { data: req } = await admin()
+    .from("concierge_requests")
+    .select("payment_amount")
+    .eq("id", parsed.id)
+    .maybeSingle();
+  if (!matches(Number(req?.payment_amount ?? 0))) return null;
   const ok = await confirmConciergePayment(parsed.id, paymentReference);
-  if (paidAmountNaira !== undefined) {
-    const { data: req } = await admin()
-      .from("concierge_requests")
-      .select("payment_amount")
-      .eq("id", parsed.id)
-      .maybeSingle();
-    const expected = Number(req?.payment_amount ?? 0);
-    if (!expected || Math.abs(paidAmountNaira - expected) > 0.5) return null;
-  }
   return ok ? parsed : null;
 }
 

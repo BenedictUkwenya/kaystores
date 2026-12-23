@@ -285,6 +285,7 @@ export async function GET(request: Request) {
       reference,
       String(verified.id ?? reference),
       koboToNaira(verified.amount),
+      verified.currency,
     );
     if (!confirmed) {
       return NextResponse.json(

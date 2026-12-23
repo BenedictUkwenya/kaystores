@@ -125,6 +125,8 @@ export async function GET(request: Request) {
     const confirmed = await confirmPaymentFromTxRef(
       txRef,
       verified.flw_ref ?? String(verified.id ?? txRef),
+      typeof verified.amount === "number" ? verified.amount : undefined,
+      verified.currency,
     );
 
     return NextResponse.json({

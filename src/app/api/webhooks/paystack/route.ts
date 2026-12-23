@@ -37,6 +37,7 @@ export async function POST(request: Request) {
       tx.txRef,
       tx.reference,
       tx.amountNaira,
+      tx.currency,
     );
     if (!confirmed) {
       await sendNotice({

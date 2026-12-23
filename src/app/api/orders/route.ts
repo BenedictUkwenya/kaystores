@@ -21,8 +21,12 @@ import { GIFT_NOTE_MAX_LENGTH, type CreateOrderPayload } from "@/types/order";
 import { isValidEmail, matchNigerianState, normalizeNigerianPhone } from "@/lib/geo/nigeria";
 import { OCCASIONS } from "@/lib/shop/taxonomy";
 import { captureServer, captureServerException } from "@/lib/analytics/server";
+import { clientIp, rateLimitAll, tooManyRequests } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
+  // Every order reserves stock until it's paid or cancelled, so cap how fast one visitor can create them.
+  const limited = await rateLimitAll([[`orders:ip:${clientIp(request)}`, 20, 3600]]);
+  if (!limited.ok) return tooManyRequests(limited.retryAfter, "orders");
   try {
     const body = (await request.json()) as CreateOrderPayload;
     const paystackOnline = isPaystackConfigured();

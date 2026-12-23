@@ -167,6 +167,7 @@ export type PaystackWebhookPayload = {
     status?: string;
     reference?: string;
     amount?: number;
+    currency?: string;
     id?: number;
   };
 };
@@ -176,6 +177,7 @@ export function extractPaystackWebhookTx(payload: PaystackWebhookPayload): {
   reference: string;
   successful: boolean;
   amountNaira?: number;
+  currency?: string;
 } | null {
   const data = payload.data;
   if (!data?.reference) return null;
@@ -189,5 +191,6 @@ export function extractPaystackWebhookTx(payload: PaystackWebhookPayload): {
     successful,
     amountNaira:
       typeof data.amount === "number" ? koboToNaira(data.amount) : undefined,
+    currency: data.currency,
   };
 }

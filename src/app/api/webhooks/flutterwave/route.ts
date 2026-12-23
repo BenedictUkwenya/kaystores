@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import {
   extractWebhookTx,
+  isFlutterwaveChargeSuccessful,
+  verifyFlutterwaveByTxRef,
   verifyFlutterwaveWebhookSignature,
 } from "@/lib/payments/flutterwave";
 import { confirmPaymentFromTxRef } from "@/lib/payments/confirm";
@@ -28,7 +30,17 @@ export async function POST(request: Request) {
   }
 
   try {
-    await confirmPaymentFromTxRef(tx.txRef, tx.reference);
+    // Don't trust the webhook body for the amount: ask Flutterwave what was actually paid.
+    const verified = await verifyFlutterwaveByTxRef(tx.txRef);
+    if (!verified || !isFlutterwaveChargeSuccessful(verified)) {
+      return NextResponse.json({ ok: true, ignored: true });
+    }
+    await confirmPaymentFromTxRef(
+      tx.txRef,
+      tx.reference,
+      typeof verified.amount === "number" ? verified.amount : undefined,
+      verified.currency,
+    );
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("[webhooks/flutterwave]", err);
