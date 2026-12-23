@@ -188,7 +188,7 @@ function MonthlyPanel({ history }: { history: MonthlyHistory }) {
           href="/api/admin/analytics/monthly"
           className="rounded-full border border-kay-border bg-kay-surface px-3.5 py-1.5 text-[12px] font-medium text-kay-fg hover:border-kay-gold"
         >
-          Download CSV
+          Download Excel report
         </a>
       </div>
     </div>

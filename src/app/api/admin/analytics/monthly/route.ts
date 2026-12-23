@@ -1,11 +1,11 @@
 import { apiErrorResponse, requireAdmin } from "@/lib/auth/roles";
-import {
-  fetchMonthlyHistory,
-  getPostHogQueryConfig,
-  monthLabel,
-} from "@/lib/analytics/overview";
+import { getPostHogQueryConfig } from "@/lib/analytics/overview";
+import { buildMonthlyReportSheets } from "@/lib/analytics/monthly-report";
+import { buildXlsx } from "@/lib/xlsx";
 
-/** All-time monthly traffic as a CSV, for analysis in Excel or Google Sheets. */
+export const runtime = "nodejs";
+
+/** All-time monthly report as an Excel workbook (summary, sources, devices, locations, pages, daily). */
 export async function GET() {
   try {
     await requireAdmin();
@@ -13,19 +13,12 @@ export async function GET() {
     if (!config) {
       return Response.json({ error: "Analytics is not connected." }, { status: 503 });
     }
-    const { months, totals } = await fetchMonthlyHistory(config);
-    const lines = [
-      "Month,Page views,Visitors,Visits (sessions),Paid orders,Revenue (NGN)",
-      ...months.map((m) =>
-        [monthLabel(m.month), m.views, m.visitors, m.sessions, m.paidOrders, Math.round(m.revenue)].join(","),
-      ),
-      ["All time", totals.views, totals.visitors, totals.sessions, totals.paidOrders, Math.round(totals.revenue)].join(","),
-    ];
-    const today = new Date().toISOString().slice(0, 10);
-    return new Response(lines.join("\n") + "\n", {
+    const bytes = await buildXlsx(await buildMonthlyReportSheets(config));
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" });
+    return new Response(Buffer.from(bytes), {
       headers: {
-        "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="kay-monthly-traffic-${today}.csv"`,
+        "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "Content-Disposition": `attachment; filename="kay-monthly-report-${today}.xlsx"`,
         "Cache-Control": "no-store",
       },
     });

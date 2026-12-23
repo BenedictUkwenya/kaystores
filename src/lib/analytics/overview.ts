@@ -24,7 +24,7 @@ export type AnalyticsOverview = {
   topErrors: { message: string; count: number }[];
 };
 
-type Config = { host: string; projectId: string; apiKey: string };
+export type Config = { host: string; projectId: string; apiKey: string };
 
 export function getPostHogQueryConfig(): Config | null {
   const apiKey = process.env.POSTHOG_PERSONAL_API_KEY;
@@ -37,7 +37,7 @@ export function getPostHogQueryConfig(): Config | null {
   };
 }
 
-async function hogql(
+export async function hogql(
   config: Config,
   query: string,
   revalidateSeconds = 300,
@@ -62,7 +62,7 @@ async function hogql(
   return data.results ?? [];
 }
 
-const num = (v: unknown) => {
+export const num = (v: unknown) => {
   const n = Number(v);
   return Number.isFinite(n) ? n : 0;
 };
@@ -164,7 +164,7 @@ export type MonthlyHistory = {
  * Paid shop orders and revenue per month (Lagos time), from the orders table:
  * the source of truth for money, unlike analytics events.
  */
-async function paidOrdersByMonth(): Promise<Map<string, { count: number; revenue: number }>> {
+export async function paidOrdersByMonth(): Promise<Map<string, { count: number; revenue: number }>> {
   const db = createAdminClient();
   const out = new Map<string, { count: number; revenue: number }>();
   if (!db) return out;
@@ -253,7 +253,7 @@ export async function fetchMonthlyHistory(config: Config): Promise<MonthlyHistor
 export function monthLabel(month: string): string {
   const [y, m] = month.split("-").map(Number);
   if (!y || !m) return month;
-  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-GB", {
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-US", {
     month: "short",
     year: "numeric",
     timeZone: "UTC",
