@@ -164,6 +164,12 @@ export type MonthlyHistory = {
  * Paid shop orders and revenue per month (Lagos time), from the orders table:
  * the source of truth for money, unlike analytics events.
  */
+/**
+ * Real sales start here. Every "paid" order before this was a launch test
+ * (none went through Paystack), so analytics leaves them out.
+ */
+export const REAL_SALES_START = "2026-10-01T00:00:00+01:00";
+
 export async function paidOrdersByMonth(): Promise<Map<string, { count: number; revenue: number }>> {
   const db = createAdminClient();
   const out = new Map<string, { count: number; revenue: number }>();
@@ -173,6 +179,7 @@ export async function paidOrdersByMonth(): Promise<Map<string, { count: number; 
       .from("orders")
       .select("paid_at, created_at, pricing")
       .eq("payment_status", "paid")
+      .gte("created_at", REAL_SALES_START)
       .order("created_at", { ascending: true })
       .range(from, from + 999);
     if (error) throw new Error(error.message);

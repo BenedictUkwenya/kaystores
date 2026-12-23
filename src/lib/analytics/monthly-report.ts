@@ -196,7 +196,7 @@ export async function buildMonthlyReportSheets(config: Config): Promise<Sheet[]>
         ["Visitors are unique people within each month, so the all-time figure is lower than the monthly column added up."],
         ["Visits are browsing sessions; one person can make several visits."],
         ["Shopping steps count unique people who reached each step that month."],
-        ["Paid shop orders and revenue come from the orders database (by the month paid, Lagos time). Kitchen and concierge orders are not included."],
+        ["Paid shop orders and revenue come from the orders database (by the month paid, Lagos time). Kitchen and concierge orders are not included. Test orders from before October 2026 are left out."],
         ["Traffic sources: Facebook includes ad links tagged utm_source=fb. 'Direct / typed in' includes WhatsApp and other apps that don't pass a referrer."],
         ["Locations come from visitor IP addresses. Visitors from Ashburn and Boardman (USA) are mostly cloud servers and bots, not shoppers."],
         ["Visitor → paid order rate is paid orders divided by visitors. The all-time rate only counts orders from months with traffic data."],
