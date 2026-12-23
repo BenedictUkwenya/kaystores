@@ -13,6 +13,7 @@ import {
   uploadSupportImage,
 } from "@/lib/storage/support-attachments";
 import type { SupportSenderRole } from "@/types/support";
+import { runAfterResponse } from "@/lib/after-response";
 
 export async function POST(request: Request) {
   try {
@@ -67,12 +68,12 @@ export async function POST(request: Request) {
     const preview = body || "[Image attached]";
     const senderName = ctx.profile.fullName || ctx.email;
 
-    void notifySupportMessage({
+    runAfterResponse(() => notifySupportMessage({
       audience: "team",
       preview,
       senderName: senderName ?? undefined,
       threadId: thread.id,
-    }).catch((err) => console.error("[support] email failed:", err));
+    }).catch((err) => console.error("[support] email failed:", err)));
 
     return Response.json({
       message: {

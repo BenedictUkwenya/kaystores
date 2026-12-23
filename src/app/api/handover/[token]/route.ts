@@ -6,6 +6,7 @@ import {
 import { notifyHandoverCompleted } from "@/lib/email/send";
 import { getSiteUrl } from "@/lib/site";
 import type { AddressDetails } from "@/types/order";
+import { runAfterResponse } from "@/lib/after-response";
 
 type RouteContext = { params: Promise<{ token: string }> };
 
@@ -47,7 +48,7 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
-    void notifyHandoverCompleted(order, getSiteUrl());
+    runAfterResponse(() => notifyHandoverCompleted(order, getSiteUrl()));
 
     return NextResponse.json({ success: true });
   } catch {

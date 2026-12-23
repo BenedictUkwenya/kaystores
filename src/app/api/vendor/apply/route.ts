@@ -4,6 +4,7 @@ import {
   notifyVendorApplication,
   notifyVendorApproved,
 } from "@/lib/email/vendor";
+import { runAfterResponse } from "@/lib/after-response";
 
 export async function POST(request: Request) {
   try {
@@ -25,17 +26,17 @@ export async function POST(request: Request) {
     });
 
     if (vendor.status === "approved") {
-      void notifyVendorApproved({
+      runAfterResponse(() => notifyVendorApproved({
         contactName: vendor.contactName,
         contactEmail: vendor.contactEmail,
         businessName: vendor.businessName,
-      });
+      }));
     } else {
-      void notifyVendorApplication({
+      runAfterResponse(() => notifyVendorApplication({
         contactName: vendor.contactName,
         contactEmail: vendor.contactEmail,
         businessName: vendor.businessName,
-      });
+      }));
     }
 
     return Response.json({ vendor });

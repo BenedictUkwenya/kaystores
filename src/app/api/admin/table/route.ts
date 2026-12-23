@@ -15,6 +15,7 @@ import {
 } from "@/lib/table/repository";
 import type { TableRequestStatus } from "@/types/table";
 import { confirmTablePayment } from "@/lib/table/payment";
+import { runAfterResponse } from "@/lib/after-response";
 
 const STATUSES = new Set<TableRequestStatus>([
   "submitted",
@@ -163,14 +164,14 @@ export async function PATCH(request: Request) {
           .eq("id", updated.assignedVendorId)
           .maybeSingle();
         if (vendor?.contact_email) {
-          void notifyTableVendorAssigned(
+          runAfterResponse(() => notifyTableVendorAssigned(
             {
               contactName: String(vendor.contact_name || "Partner"),
               contactEmail: String(vendor.contact_email),
               businessName: String(vendor.business_name || "Baker"),
             },
             updated,
-          );
+          ));
         }
       }
     }
@@ -186,7 +187,7 @@ export async function PATCH(request: Request) {
         (before.quoteNote ?? "") !== (updated.quoteNote ?? ""));
 
     if (quoteChanged) {
-      void notifyTableQuoteReady(updated);
+      runAfterResponse(() => notifyTableQuoteReady(updated));
     }
 
     return NextResponse.json({ request: updated });

@@ -2,6 +2,7 @@ import { clientIp, rateLimitAll, tooManyRequests } from "@/lib/rate-limit";
 import { NextResponse } from "next/server";
 import { sendKayEmail } from "@/lib/email/send";
 import { getSiteUrl } from "@/lib/site";
+import { runAfterResponse } from "@/lib/after-response";
 
 export async function POST(request: Request) {
   const limited = await rateLimitAll([[`contact:ip:${clientIp(request)}`, 5, 600]]);
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
       );
     }
 
-    void sendKayEmail({
+    runAfterResponse(() => sendKayEmail({
       type: "contact",
       appUrl: getSiteUrl(),
       contact: {
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
         subject: body.subject,
         message,
       },
-    });
+    }));
 
     return NextResponse.json({ ok: true });
   } catch {

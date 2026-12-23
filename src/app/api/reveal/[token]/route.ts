@@ -8,6 +8,7 @@ import { signRevealMedia } from "@/lib/storage/gift-reveal-media";
 import { sendKayEmail } from "@/lib/email/send";
 import { getEmailSiteUrl } from "@/lib/site";
 import { orderAccessPath } from "@/lib/orders/access";
+import { runAfterResponse } from "@/lib/after-response";
 
 type Params = { params: Promise<{ token: string }> };
 
@@ -28,7 +29,7 @@ export async function GET(_request: Request, { params }: Params) {
     const opened = await markRevealOpened(token);
 
     if (wasUnopened && !reveal.openedAt) {
-      void sendKayEmail({
+      runAfterResponse(() => sendKayEmail({
         type: "gift_reveal_opened",
         appUrl: getEmailSiteUrl(),
         to: order.buyer.email,
@@ -37,7 +38,7 @@ export async function GET(_request: Request, { params }: Params) {
         orderNumber: order.orderNumber,
         orderId: order.id,
         orderUrl: `${getEmailSiteUrl()}${orderAccessPath(order.id)}`,
-      }).catch((err) => console.error("[reveal] opened email:", err));
+      }).catch((err) => console.error("[reveal] opened email:", err)));
     }
 
     const [videoUrl, photoUrl] = await Promise.all([

@@ -6,6 +6,7 @@ import { listAdminEmails } from "@/lib/email/admins";
 import { sendKayEmail } from "@/lib/email/send";
 import { getEmailSiteUrl } from "@/lib/site";
 import { uploadConciergeAttachments } from "@/lib/storage/concierge-attachments";
+import { runAfterResponse } from "@/lib/after-response";
 
 export async function POST(request: Request) {
   try {
@@ -60,14 +61,14 @@ export async function POST(request: Request) {
       user?.id,
     );
 
-    void listAdminEmails().then((adminEmails) =>
+    runAfterResponse(() => listAdminEmails().then((adminEmails) =>
       sendKayEmail({
         type: "concierge",
         appUrl: getEmailSiteUrl(),
         request: created,
         adminEmails,
       }),
-    );
+    ));
 
     return NextResponse.json({
       id: created.id,

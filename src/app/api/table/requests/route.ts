@@ -17,6 +17,7 @@ import type {
   TableFulfillmentMethod,
   TableRequestCategory,
 } from "@/types/table";
+import { runAfterResponse } from "@/lib/after-response";
 
 const CATEGORIES = new Set<TableRequestCategory>([
   "cake",
@@ -155,7 +156,7 @@ export async function POST(request: Request) {
       }
     }
 
-    void notifyTableRequestSubmitted(created);
+    runAfterResponse(() => notifyTableRequestSubmitted(created));
 
     return grantAccess(NextResponse.json({ request: created }), "table", created.id);
   } catch (err) {

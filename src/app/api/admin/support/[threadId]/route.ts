@@ -16,6 +16,7 @@ import {
   signSupportMessages,
   uploadSupportImage,
 } from "@/lib/storage/support-attachments";
+import { runAfterResponse } from "@/lib/after-response";
 
 type Params = { params: Promise<{ threadId: string }> };
 
@@ -104,13 +105,13 @@ export async function POST(request: Request, { params }: Params) {
     }
 
     if (userEmail) {
-      void notifySupportMessage({
+      runAfterResponse(() => notifySupportMessage({
         audience: "user",
         to: userEmail,
         preview: body || "[Image attached]",
         senderName: "Kay Support",
         threadId: thread.id,
-      }).catch((err) => console.error("[support] email failed:", err));
+      }).catch((err) => console.error("[support] email failed:", err)));
     }
 
     return Response.json({

@@ -29,6 +29,7 @@ import type {
   ConciergeVendorResponse,
   VendorConciergeItem,
 } from "@/types/concierge";
+import { runAfterResponse } from "@/lib/after-response";
 
 function admin() {
   const client = createAdminClient();
@@ -389,14 +390,14 @@ export async function dispatchConciergeToVendors(input: {
 
   const mappedRequest = mapRequest(request as ConciergeRow);
   for (const vendor of vendorDetails ?? []) {
-    void notifyConciergeAssigned(
+    runAfterResponse(() => notifyConciergeAssigned(
       {
         contactName: vendor.contact_name,
         contactEmail: vendor.contact_email,
         businessName: vendor.business_name,
       },
       mappedRequest,
-    );
+    ));
   }
 
   return { assigned: toAssign.length, skipped: vendorIds.length - toAssign.length };
@@ -441,11 +442,11 @@ async function maybeMarkOffersReady(requestId: string): Promise<void> {
       .eq("id", requestId)
       .maybeSingle();
     if (fullRequest) {
-      void notifyConciergeAdminAlert(
+      runAfterResponse(() => notifyConciergeAdminAlert(
         mapRequest(fullRequest as ConciergeRow),
         "Offers ready to present",
         "Partner vendors have submitted quotes. Review and present one offer to the client.",
-      );
+      ));
     }
   }
 }
@@ -507,7 +508,7 @@ export async function presentOfferToClient(input: {
     .eq("id", input.requestId);
 
   const mapped = mapRequest(request as ConciergeRow);
-  void notifyConciergeRecommendationReady(mapped);
+  runAfterResponse(() => notifyConciergeRecommendationReady(mapped));
 }
 
 /** @deprecated Use presentOfferToClient — admin picks one offer for the client */
@@ -691,20 +692,21 @@ async function finalizeOfferSelection(
   const mappedRequest = mapRequest(row);
   const vendor = vendorFromJoin(assignRow.vendors);
 
-  void notifyConciergeOfferSelectedClient(mappedRequest, {
+  const clientPrice = await markupPrice(assignRow.quoted_price ?? 0);
+  runAfterResponse(() => notifyConciergeOfferSelectedClient(mappedRequest, {
     vendorBusinessName: vendor?.business_name ?? "Kay partner",
-    quotedPrice: await markupPrice(assignRow.quoted_price ?? 0),
-  });
+    quotedPrice: clientPrice,
+  }));
 
   if (vendor) {
-    void notifyConciergeOfferWon(
+    runAfterResponse(() => notifyConciergeOfferWon(
       {
         contactName: vendor.contact_name,
         contactEmail: vendor.contact_email,
         businessName: vendor.business_name,
       },
       mappedRequest,
-    );
+    ));
   }
 
   const { data: losers } = await db
@@ -719,14 +721,14 @@ async function finalizeOfferSelection(
       (loser as { vendors?: VendorJoin | VendorJoin[] | null }).vendors,
     );
     if (vendorInfo) {
-      void notifyConciergeOfferLost(
+      runAfterResponse(() => notifyConciergeOfferLost(
         {
           contactName: vendorInfo.contact_name,
           contactEmail: vendorInfo.contact_email,
           businessName: vendorInfo.business_name,
         },
         mappedRequest,
-      );
+      ));
     }
   }
 }
@@ -802,11 +804,11 @@ export async function respondToClientRecommendation(input: {
     })
     .eq("id", input.requestId);
 
-  void notifyConciergeAdminAlert(
+  runAfterResponse(() => notifyConciergeAdminAlert(
     mapRequest(row),
     "Client requested changes",
     feedback,
-  );
+  ));
 }
 
 export async function updateConciergeFulfilment(input: {
