@@ -1,16 +1,23 @@
 /** Google AI Studio. Chat is Gemini Flash; embeddings stay 1536 so they fit the product column. */
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta";
 
-/** Newest free-tier text models first. Skip a model on 404, 429, or 503. */
+/**
+ * Fast, light models first: the bigger ones are often overloaded (503) and
+ * slow to say so. Skip a model on 404, 429, 503 or a timeout.
+ */
 export const GEMINI_CHAT_MODELS = [
   "gemini-3.5-flash-lite",
-  "gemini-3.5-flash",
   "gemini-3.1-flash-lite",
+  "gemini-3.5-flash",
   "gemini-3.8-flash",
   "gemini-flash-latest",
-  "gemini-2.5-flash-lite",
   "gemini-2.5-flash",
 ] as const;
+
+/** Give up on one model after this long and try the next. */
+const MODEL_TIMEOUT_MS = 12_000;
+/** Stop trying models altogether after this long, so the shopper isn't left waiting. */
+const TOTAL_BUDGET_MS = 30_000;
 
 export const GEMINI_CHAT_MODEL = GEMINI_CHAT_MODELS[0];
 export const GEMINI_EMBEDDING_MODEL = "gemini-embedding-001";
@@ -47,9 +54,13 @@ export async function generateGeminiText(input: {
     return null;
   }
 
+  const started = Date.now();
   for (const model of GEMINI_CHAT_MODELS) {
+    const left = TOTAL_BUDGET_MS - (Date.now() - started);
+    if (left <= 1000) break;
     try {
       const res = await fetch(geminiEndpoint(model, "generateContent"), {
+        signal: AbortSignal.timeout(Math.min(MODEL_TIMEOUT_MS, left)),
         method: "POST",
         headers: geminiHeaders(apiKey),
         body: JSON.stringify({
